@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AuditLog;
 use App\Models\GameMatch;
 use App\Models\Player;
+use App\Models\TrainingSession;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,6 +30,7 @@ class Audit
         return match (true) {
             $model instanceof Player => 'player',
             $model instanceof GameMatch => 'match',
+            $model instanceof TrainingSession => 'training',
             default => strtolower(class_basename($model)),
         };
     }

@@ -36,7 +36,7 @@ Every protected endpoint checks the role on the server (FR-05), so changing the 
 | FR-07 Club general information | Not started | Next iteration |
 | UC-05 Define Sport Indicators (FR-33) | Not started | Next iteration |
 | UC-06 Coach and staff records (FR-21, FR-22) | Only coach assignment to teams (FR-13) works | Next iteration |
-| UC-08 Schedule Training, UC-09 Record Attendance (FR-23 – FR-27) | Not started; dashboard and profile show placeholders | Next iteration |
+| UC-08 Schedule Training, UC-09 Record Attendance (FR-23 – FR-27) | **Done in Deliverable 04** — see `DELIVERABLE_04.md` | Deliverable 04 |
 | UC-12 Update Player Availability (FR-37, FR-39) | Availability is set in the player form; the separate screen with note, return date and unavailable list isn't built | Next iteration |
 | UC-15 Record Player Statistics (FR-34 – FR-36) | Not started. After saving a result the system says statistics are coming instead of offering the form. | Next iteration |
 | UC-13 Reports (FR-41, FR-42) | Not started | Final iteration |
@@ -88,7 +88,7 @@ Signed in as `coach@club.test`:
 
 ### Automated tests
 
-`cd backend && php artisan test` runs 46 PHPUnit feature tests against an in-memory database:
+`cd backend && php artisan test` runs the PHPUnit feature tests (46 at this deliverable, 64 after Deliverable 04) against an in-memory database:
 
 - `AuthTest`: sign-in, generic errors, deactivated account, 5-attempt lockout and unlock after 15 minutes, 401 on every protected list, sign-out, 30-minute idle expiry
 - `PlayerTest`: required fields, unique player ID, future birth date, team/sport mismatch, edit audit trail, same-sport transfer, cross-sport transfer rejected, archive, search and filters, coach scoping, permission checks

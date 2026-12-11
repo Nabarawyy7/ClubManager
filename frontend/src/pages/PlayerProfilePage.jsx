@@ -118,7 +118,12 @@ export default function PlayerProfilePage() {
           <h2>Summary</h2>
           <dl className="details">
             <dt>Matches played</dt><dd>{profile.summary.matches_played}</dd>
-            <dt>Attendance</dt><dd className="muted">Available when training attendance is added</dd>
+            <dt>Attendance</dt>
+            <dd>
+              {profile.summary.attendance_percentage === null
+                ? <span className="muted">No sessions recorded yet</span>
+                : `${profile.summary.attendance_percentage}% (${profile.summary.sessions_attended} of ${profile.summary.sessions_held} sessions)`}
+            </dd>
             <dt>Statistics</dt><dd className="muted">Available when match statistics are added</dd>
           </dl>
         </section>
@@ -135,6 +140,23 @@ export default function PlayerProfilePage() {
                   <small className="muted">
                     {' '}· {formatDate(m.match_date)} · {m.status === 'Completed' ? `${m.team_score}–${m.opponent_score}` : m.status}
                   </small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card">
+          <h2>Training attendance</h2>
+          {profile.attendance.length === 0 ? (
+            <p className="muted">No attendance recorded yet.</p>
+          ) : (
+            <ul className="list">
+              {profile.attendance.map((a) => (
+                <li key={a.id}>
+                  <Link to={`/training/${a.training_session_id}`}>{formatDate(a.session_date)}</Link>{' '}
+                  <StatusBadge value={a.status} />
+                  {a.session_status === 'Cancelled' && <span className="badge archived">session cancelled</span>}
                 </li>
               ))}
             </ul>

@@ -7,6 +7,7 @@ use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\Sport;
 use App\Models\Team;
+use App\Models\TrainingSession;
 use App\Support\Access;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,9 +43,13 @@ class DashboardController extends Controller
             $visibleMatchIds = $canMatches
                 ? GameMatch::when($scope !== null, fn ($q) => $q->whereIn('team_id', $scope))->pluck('id')
                 : collect();
-            $recent->where(function ($q) use ($visiblePlayerIds, $visibleMatchIds) {
+            $visibleTrainingIds = Access::canViewTraining($user)
+                ? TrainingSession::when($scope !== null, fn ($q) => $q->whereIn('team_id', $scope))->pluck('id')
+                : collect();
+            $recent->where(function ($q) use ($visiblePlayerIds, $visibleMatchIds, $visibleTrainingIds) {
                 $q->where(fn ($p) => $p->where('auditable_type', 'player')->whereIn('auditable_id', $visiblePlayerIds))
-                    ->orWhere(fn ($m) => $m->where('auditable_type', 'match')->whereIn('auditable_id', $visibleMatchIds));
+                    ->orWhere(fn ($m) => $m->where('auditable_type', 'match')->whereIn('auditable_id', $visibleMatchIds))
+                    ->orWhere(fn ($t) => $t->where('auditable_type', 'training')->whereIn('auditable_id', $visibleTrainingIds));
             });
         }
 
@@ -66,8 +71,14 @@ class DashboardController extends Controller
                 ? $matchQuery()->where('match_date', '<', $today)
                     ->orderBy('match_date')->limit(5)->get()
                 : [],
-            // Training sessions (UC-08) are not part of the first implementation.
-            'upcoming_training' => null,
+            // UC-08: next training sessions (null when the user has no access to training).
+            'upcoming_training' => Access::canViewTraining($user)
+                ? TrainingSession::with('team:id,name,category')
+                    ->where('status', 'Scheduled')
+                    ->where('session_date', '>=', $today)
+                    ->when($scope !== null, fn ($q) => $q->whereIn('team_id', $scope))
+                    ->orderBy('session_date')->orderBy('start_time')->limit(5)->get()
+                : null,
             'recent_updates' => $recent->get(),
         ]);
     }

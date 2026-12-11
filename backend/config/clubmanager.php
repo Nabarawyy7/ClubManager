@@ -11,7 +11,9 @@ return [
     'roles' => ['admin', 'coach', 'staff'],
 
     // Modules a Staff account can be given access to (FR-04).
-    'staff_modules' => ['players', 'teams', 'matches'],
+    'staff_modules' => ['players', 'teams', 'matches', 'training'],
+
+    'attendance_statuses' => ['Present', 'Absent', 'Late', 'Excused'],
 
     'availability_statuses' => ['Available', 'Injured', 'Suspended', 'Unavailable'],
 

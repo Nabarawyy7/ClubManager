@@ -9,7 +9,7 @@ use App\Models\User;
  *
  * - Admin: everything.
  * - Coach: only the teams assigned to them; can schedule matches and record results for those teams.
- * - Staff: only the modules the Admin gave them ("players", "teams", "matches").
+ * - Staff: only the modules the Admin gave them ("players", "teams", "matches", "training").
  *
  * Controllers call these before reading or changing data. A failed check returns HTTP 403.
  */
@@ -66,6 +66,31 @@ class Access
     public static function canRecordResult(User $user, int $teamId): bool
     {
         if ($user->isStaff() && $user->hasModule('matches')) {
+            return true;
+        }
+
+        return $user->isCoach() && self::canSeeTeam($user, $teamId);
+    }
+
+    public static function canViewTraining(User $user): bool
+    {
+        return $user->isAdmin() || $user->isCoach() || $user->hasModule('training');
+    }
+
+    /** FR-23 / FR-24: Admin, Coach (own teams), Staff with the training module. */
+    public static function canScheduleTraining(User $user, int $teamId): bool
+    {
+        if ($user->isAdmin() || ($user->isStaff() && $user->hasModule('training'))) {
+            return true;
+        }
+
+        return $user->isCoach() && self::canSeeTeam($user, $teamId);
+    }
+
+    /** FR-25 / FR-26: Coach (own teams) or Staff with the training module. */
+    public static function canRecordAttendance(User $user, int $teamId): bool
+    {
+        if ($user->isStaff() && $user->hasModule('training')) {
             return true;
         }
 

@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Attendance;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\Sport;
 use App\Models\Team;
+use App\Models\TrainingSession;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -31,7 +33,7 @@ class DatabaseSeeder extends Seeder
         ]);
         User::create([
             'name' => 'Omar Staff', 'email' => 'staff@club.test', 'password' => 'Password123',
-            'role' => 'staff', 'modules' => ['players', 'teams', 'matches'], 'is_active' => true,
+            'role' => 'staff', 'modules' => ['players', 'teams', 'matches', 'training'], 'is_active' => true,
         ]);
         User::create([
             'name' => 'Laila Reception', 'email' => 'reception@club.test', 'password' => 'Password123',
@@ -123,5 +125,35 @@ class DatabaseSeeder extends Seeder
             'match_date' => $day(7), 'match_time' => '17:30:00', 'venue' => 'Indoor Hall',
             'home_away' => 'home', 'status' => 'Scheduled', 'created_by' => $admin->id,
         ]);
+
+        // Training sessions (UC-08) with attendance (UC-09).
+        $session = fn (Team $team, int $offset, string $start, string $end, ?string $location) => TrainingSession::create([
+            'team_id' => $team->id, 'session_date' => $day($offset), 'start_time' => $start, 'end_time' => $end,
+            'location' => $location, 'status' => 'Scheduled', 'created_by' => $coach->id,
+        ]);
+
+        // Two past Football U17 sessions with attendance, one past without (ready for the demo).
+        $statuses = [
+            -7 => ['FB-001' => 'Present', 'FB-002' => 'Present', 'FB-003' => 'Late', 'FB-004' => 'Excused',
+                'FB-005' => 'Present', 'FB-006' => 'Absent', 'FB-007' => 'Present'],
+            -4 => ['FB-001' => 'Present', 'FB-002' => 'Absent', 'FB-003' => 'Present', 'FB-004' => 'Excused',
+                'FB-005' => 'Present', 'FB-006' => 'Present', 'FB-007' => 'Late'],
+        ];
+        foreach ($statuses as $offset => $marks) {
+            $s = $session($fbU17, $offset, '16:00:00', '17:30:00', 'Club Main Pitch');
+            foreach ($marks as $code => $status) {
+                Attendance::create([
+                    'training_session_id' => $s->id,
+                    'player_id' => Player::where('player_code', $code)->value('id'),
+                    'status' => $status,
+                    'recorded_by' => $coach->id,
+                ]);
+            }
+        }
+        $session($fbU17, -1, '16:00:00', '17:30:00', 'Club Main Pitch');
+        $session($fbU17, 2, '16:00:00', '17:30:00', 'Club Main Pitch');
+        $session($fbSenior, 1, '19:00:00', '20:30:00', 'Club Main Pitch');
+        $session($bbU19, 0, '17:00:00', '18:30:00', 'Indoor Hall');
+        $session($vbSenior, 4, '18:00:00', '19:30:00', 'Indoor Hall');
     }
 }

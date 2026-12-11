@@ -1,0 +1,139 @@
+// ClubManager — Entity Relationship Diagram (crow's foot notation)
+// Render: dot -Tpng -Gdpi=150 erd.dot -o erd.png
+digraph ERD {
+  graph [rankdir=LR, splines=spline, nodesep=0.55, ranksep=1.1, fontname="Helvetica", pad=0.3,
+         label=<<b>ClubManager — Entity Relationship Diagram</b><br/><font point-size="11">PK = primary key · FK = foreign key · UK = unique · crow's foot: ┼ exactly one, ○&lt; zero or many</font>>,
+         labelloc=t, fontsize=18];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [dir=both, arrowtail=teetee, arrowhead=crowodot, color="#4a5551", fontname="Helvetica", fontsize=10];
+
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c" colspan="2"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td></td><td align="left">name</td></tr>
+    <tr><td align="left">UK</td><td align="left">email</td></tr>
+    <tr><td></td><td align="left">password (bcrypt hash)</td></tr>
+    <tr><td></td><td align="left">role: admin | coach | staff</td></tr>
+    <tr><td></td><td align="left">modules (JSON)</td></tr>
+    <tr><td></td><td align="left">is_active</td></tr>
+    <tr><td></td><td align="left">failed_login_attempts</td></tr>
+    <tr><td></td><td align="left">locked_until</td></tr>
+  </table>>];
+
+  tokens [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#5a6662" colspan="2"><font color="white"><b>personal_access_tokens</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">tokenable_id → users</td></tr>
+    <tr><td align="left">UK</td><td align="left">token (hashed)</td></tr>
+    <tr><td></td><td align="left">last_used_at</td></tr>
+  </table>>];
+
+  sports [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c" colspan="2"><font color="white"><b>sports</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">UK</td><td align="left">name</td></tr>
+    <tr><td></td><td align="left">is_active</td></tr>
+  </table>>];
+
+  teams [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c" colspan="2"><font color="white"><b>teams</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">sport_id</td></tr>
+    <tr><td></td><td align="left">name</td></tr>
+    <tr><td></td><td align="left">category</td></tr>
+    <tr><td></td><td align="left">is_active</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">UK (sport_id, name, category)</font></td></tr>
+  </table>>];
+
+  coach_team [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7a5c00" colspan="2"><font color="white"><b>coach_team</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">team_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">user_id (a coach)</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">UK (team_id, user_id)</font></td></tr>
+  </table>>];
+
+  players [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c" colspan="2"><font color="white"><b>players</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">UK</td><td align="left">player_code</td></tr>
+    <tr><td></td><td align="left">full_name</td></tr>
+    <tr><td></td><td align="left">date_of_birth</td></tr>
+    <tr><td align="left">FK</td><td align="left">sport_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">team_id</td></tr>
+    <tr><td></td><td align="left">position</td></tr>
+    <tr><td></td><td align="left">availability_status</td></tr>
+    <tr><td></td><td align="left">is_archived, archived_at</td></tr>
+    <tr><td align="left">FK</td><td align="left">created_by, updated_by → users</td></tr>
+  </table>>];
+
+  matches [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c" colspan="2"><font color="white"><b>matches</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">sport_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">team_id</td></tr>
+    <tr><td></td><td align="left">opponent_name</td></tr>
+    <tr><td></td><td align="left">match_date, match_time</td></tr>
+    <tr><td></td><td align="left">venue, home_away</td></tr>
+    <tr><td></td><td align="left">status</td></tr>
+    <tr><td></td><td align="left">team_score, opponent_score</td></tr>
+    <tr><td align="left">FK</td><td align="left">result_recorded_by → users</td></tr>
+  </table>>];
+
+  match_player [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7a5c00" colspan="2"><font color="white"><b>match_player</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">match_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">player_id</td></tr>
+    <tr><td></td><td align="left">confirmed_unavailable</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">UK (match_id, player_id)</font></td></tr>
+  </table>>];
+
+  training_sessions [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d4673" colspan="2"><font color="white"><b>training_sessions</b>  (new in D04)</font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">team_id</td></tr>
+    <tr><td></td><td align="left">session_date</td></tr>
+    <tr><td></td><td align="left">start_time, end_time</td></tr>
+    <tr><td></td><td align="left">location</td></tr>
+    <tr><td></td><td align="left">status: Scheduled | Cancelled</td></tr>
+    <tr><td align="left">FK</td><td align="left">created_by, updated_by → users</td></tr>
+  </table>>];
+
+  attendances [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d4673" colspan="2"><font color="white"><b>attendances</b>  (new in D04)</font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">training_session_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">player_id</td></tr>
+    <tr><td></td><td align="left">status: Present | Absent | Late | Excused</td></tr>
+    <tr><td align="left">FK</td><td align="left">recorded_by → users</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">UK (training_session_id, player_id)</font></td></tr>
+  </table>>];
+
+  audit_logs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#5a6662" colspan="2"><font color="white"><b>audit_logs</b></font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">user_id</td></tr>
+    <tr><td></td><td align="left">action</td></tr>
+    <tr><td></td><td align="left">auditable_type, auditable_id</td></tr>
+    <tr><td></td><td align="left">summary, changes (JSON)</td></tr>
+    <tr><td></td><td align="left">created_at</td></tr>
+  </table>>];
+
+  sports -> teams              [label="has"];
+  sports -> players            [label="registers", style=dashed];
+  sports -> matches            [label="plays", style=dashed];
+  teams  -> players            [label="has"];
+  teams  -> matches            [label="plays in"];
+  teams  -> training_sessions  [label="holds"];
+  teams  -> coach_team         [label="coached via"];
+  users  -> coach_team         [label="coaches via"];
+  matches -> match_player      [label="has participants"];
+  players -> match_player      [label="takes part"];
+  training_sessions -> attendances [label="records"];
+  players -> attendances       [label="has"];
+  users  -> audit_logs         [label="makes changes"];
+  users  -> tokens             [label="signs in with"];
+
+  {rank=same; users; sports}
+}

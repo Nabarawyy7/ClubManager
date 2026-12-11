@@ -44,6 +44,11 @@ class Team extends Model
         return $this->hasMany(GameMatch::class);
     }
 
+    public function trainingSessions(): HasMany
+    {
+        return $this->hasMany(TrainingSession::class);
+    }
+
     public function label(): string
     {
         return $this->category !== '' ? "{$this->name} ({$this->category})" : $this->name;

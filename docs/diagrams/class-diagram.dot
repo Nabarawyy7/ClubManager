@@ -1,0 +1,90 @@
+// ClubManager — UML class diagram (domain model + support classes)
+// Render: dot -Tpng -Gdpi=140 class-diagram.dot -o class-diagram.png
+digraph Classes {
+  graph [rankdir=TB, splines=spline, nodesep=0.5, ranksep=0.9, fontname="Helvetica", pad=0.3,
+         label=<<b>ClubManager — Class Diagram (domain model)</b><br/><font point-size="11">«model» = extends Laravel's Eloquent Model (backend/app/Models) · «utility» = static helper class (backend/app/Support) · + public · - private</font>>,
+         labelloc=t, fontsize=18];
+  node  [shape=plain, fontname="Helvetica", fontsize=10.5];
+  edge  [fontname="Helvetica", fontsize=10, color="#4a5551", arrowhead=none];
+
+  Authenticatable [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#e8ecea"><i>«framework»</i><br/><b><i>Authenticatable</i></b><br/><font point-size="9">Laravel base class for users that sign in</font></td></tr>
+    <tr><td align="left">+ createToken(name): NewAccessToken</td></tr></table>>];
+
+  User [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>User</b></font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- email: string<br/>- password: string (hashed)<br/>- role: admin | coach | staff<br/>- modules: string[]<br/>- is_active: bool<br/>- failed_login_attempts: int<br/>- locked_until: DateTime</td></tr>
+    <tr><td align="left" balign="left">+ teams(): Team[]<br/>+ isAdmin(): bool<br/>+ isCoach(): bool<br/>+ isStaff(): bool<br/>+ hasModule(module): bool<br/>+ isLocked(): bool</td></tr></table>>];
+
+  Sport [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Sport</b></font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- is_active: bool</td></tr>
+    <tr><td align="left" balign="left">+ teams(): Team[]<br/>+ players(): Player[]</td></tr></table>>];
+
+  Team [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Team</b></font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- category: string<br/>- is_active: bool</td></tr>
+    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ coaches(): User[]<br/>+ players(): Player[]<br/>+ activePlayers(): Player[]<br/>+ matches(): GameMatch[]<br/>+ trainingSessions(): TrainingSession[]<br/>+ label(): string</td></tr></table>>];
+
+  Player [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Player</b></font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- player_code: string<br/>- full_name: string<br/>- date_of_birth: Date<br/>- position: string<br/>- availability_status: string<br/>- is_archived: bool</td></tr>
+    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ matches(): GameMatch[]<br/>+ attendances(): Attendance[]<br/>+ isAvailable(): bool</td></tr></table>>];
+
+  GameMatch [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>GameMatch</b></font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- opponent_name: string<br/>- match_date: Date<br/>- match_time: Time<br/>- venue: string<br/>- home_away: home | away<br/>- status: string<br/>- team_score: int<br/>- opponent_score: int</td></tr>
+    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ participants(): Player[]<br/>+ isOpen(): bool<br/>+ hasStarted(): bool</td></tr></table>>];
+
+  TrainingSession [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d4673"><font color="white"><i>«model»</i><br/><b>TrainingSession</b>  (new)</font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- session_date: Date<br/>- start_time: Time<br/>- end_time: Time<br/>- location: string<br/>- status: Scheduled | Cancelled</td></tr>
+    <tr><td align="left" balign="left">+ team(): Team<br/>+ attendances(): Attendance[]<br/>+ isCancelled(): bool<br/>+ hasStarted(): bool</td></tr></table>>];
+
+  Attendance [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d4673"><font color="white"><i>«model»</i><br/><b>Attendance</b>  (new)</font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- status: Present | Absent | Late | Excused</td></tr>
+    <tr><td align="left" balign="left">+ session(): TrainingSession<br/>+ player(): Player<br/>+ recordedBy(): User<br/>+ counts(): bool</td></tr></table>>];
+
+  AuditLog [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#5a6662"><font color="white"><i>«model»</i><br/><b>AuditLog</b></font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- action: string<br/>- auditable_type: string<br/>- auditable_id: int<br/>- summary: string<br/>- changes: array<br/>- created_at: DateTime</td></tr>
+    <tr><td align="left" balign="left">+ user(): User</td></tr></table>>];
+
+  Access [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>Access</b></font></td></tr>
+    <tr><td align="left" balign="left">+ teamScope(user): int[] | null<br/>+ canSeeTeam(user, teamId): bool<br/>+ canManagePlayers(user): bool<br/>+ canScheduleMatch(user, teamId): bool<br/>+ canRecordResult(user, teamId): bool<br/>+ canScheduleTraining(user, teamId): bool<br/>+ canRecordAttendance(user, teamId): bool<br/>+ deny(message): never</td></tr></table>>];
+
+  Audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>Audit</b></font></td></tr>
+    <tr><td align="left" balign="left">+ log(user, action, model, summary, changes): AuditLog<br/>+ diff(model): array</td></tr></table>>];
+
+  AttendanceStats [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>AttendanceStats</b>  (new)</font></td></tr>
+    <tr><td align="left" balign="left">+ forPlayers(ids): array<br/>+ forPlayer(id): array</td></tr></table>>];
+
+  // Generalisation
+  edge [arrowhead=empty, style=solid];
+  User -> Authenticatable;
+
+  // Associations with multiplicities
+  edge [arrowhead=none, style=solid, dir=forward];
+  Sport -> Team            [taillabel="1", headlabel="0..*", label=" has"];
+  Team  -> Player          [taillabel="1", headlabel="0..*", label=" has"];
+  User  -> Team            [taillabel="0..*", headlabel="0..*", label=" coaches"];
+  Team  -> GameMatch       [taillabel="1", headlabel="0..*", label=" plays in"];
+  Team  -> TrainingSession [taillabel="1", headlabel="0..*", label=" holds"];
+  GameMatch -> Player      [taillabel="0..*", headlabel="0..*", label=" participants"];
+  Player -> Attendance     [taillabel="1", headlabel="0..*", label=" has"];
+  User  -> AuditLog        [taillabel="1", headlabel="0..*", label=" makes"];
+  // Composition: attendance belongs to its session
+  TrainingSession -> Attendance [dir=back, arrowtail=diamond, taillabel="1", headlabel="0..*", label=" records"];
+
+  // Dependencies
+  edge [style=dashed, arrowhead=vee, dir=forward];
+  Audit -> AuditLog         [label=" «creates»"];
+  AttendanceStats -> Attendance [label=" «reads»"];
+  Access -> User            [label=" «uses»"];
+
+  {rank=same; Access; Audit; AttendanceStats}
+}

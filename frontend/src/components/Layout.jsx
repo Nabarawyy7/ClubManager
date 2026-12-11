@@ -12,6 +12,7 @@ export default function Layout() {
     { to: '/teams', label: 'Teams', show: true },
     { to: '/sports', label: 'Sports', show: true },
     { to: '/matches', label: 'Matches', show: can(user, 'viewMatches') },
+    { to: '/training', label: 'Training', show: can(user, 'viewTraining') },
   ];
 
   return (

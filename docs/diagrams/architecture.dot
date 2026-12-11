@@ -1,0 +1,50 @@
+// ClubManager — software architecture (3 layers, client–server, REST)
+// Render: dot -Tpng -Gdpi=140 architecture.dot -o architecture.png
+digraph Architecture {
+  graph [rankdir=TB, compound=true, splines=spline, nodesep=0.35, ranksep=0.55, fontname="Helvetica", pad=0.3,
+         label=<<b>ClubManager — Software Architecture</b><br/><font point-size="11">Three layers: the React app talks to the Laravel API over HTTP/JSON; only the API touches the database</font>>,
+         labelloc=t, fontsize=18];
+  node  [shape=box, style="rounded,filled", fillcolor="white", color="#4a5551", fontname="Helvetica", fontsize=11, margin="0.18,0.08"];
+  edge  [color="#4a5551", fontname="Helvetica", fontsize=10];
+
+  user [shape=plain, label=<<b>Club users</b><br/><font point-size="10">Admin · Coach · Staff, in a web browser</font>>];
+
+  subgraph cluster_presentation {
+    label=<<b>1 · Presentation layer</b> — React 18 single-page app (frontend/, served by Vite)>; fontsize=13;
+    style="rounded,filled"; fillcolor="#eaf1f8"; color="#1d4673";
+    pages  [label=<<b>Pages</b><br/><font point-size="10">Login · Dashboard · Players · Teams · Sports<br/>Matches · Match result · Training · Attendance</font>>];
+    auth   [label=<<b>AuthProvider</b> (auth.jsx)<br/><font point-size="10">signed-in user, can(user, action)<br/>hides actions the role may not do</font>>];
+    apijs  [label=<<b>API client</b> (api.js)<br/><font point-size="10">fetch + Bearer token, JSON,<br/>401 → sign-in page, 422 → field errors</font>>];
+    pages -> auth [style=dashed, arrowhead=vee];
+    pages -> apijs;
+  }
+
+  subgraph cluster_application {
+    label=<<b>2 · Application layer</b> — Laravel 12 REST API (backend/)>; fontsize=13;
+    style="rounded,filled"; fillcolor="#e6f4ef"; color="#0f6b5c";
+    middleware [label=<<b>Middleware</b><br/><font point-size="10">ForceJsonResponse · throttle (login)<br/>auth:sanctum: token valid? idle &lt; 30 min?</font>>];
+    routes     [label=<<b>Routes</b> (routes/api.php)<br/><font point-size="10">/login · /players · /matches/{id}/result<br/>/training-sessions/{id}/attendance …</font>>];
+    controllers [label=<<b>Controllers</b><br/><font point-size="10">Auth · Dashboard · Sport · Team<br/>Player · Match · Training</font>>];
+    validation [label=<<b>Validation</b> (UC-14)<br/><font point-size="10">Laravel validator rules<br/>→ 422 with one message per field</font>>];
+    access     [label=<<b>Access</b><br/><font point-size="10">role &amp; team permission checks<br/>→ 403 when not allowed</font>>];
+    audit      [label=<<b>Audit</b> · <b>AttendanceStats</b><br/><font point-size="10">change history (who, what, when)<br/>attendance percentages</font>>];
+    models     [label=<<b>Eloquent models</b><br/><font point-size="10">User · Sport · Team · Player · GameMatch<br/>TrainingSession · Attendance · AuditLog</font>>];
+    middleware -> routes -> controllers;
+    controllers -> validation;
+    controllers -> access;
+    controllers -> audit;
+    controllers -> models;
+    audit -> models;
+    {rank=same; validation; access; audit}
+  }
+
+  subgraph cluster_data {
+    label=<<b>3 · Data layer</b>>; fontsize=13;
+    style="rounded,filled"; fillcolor="#fff6e5"; color="#7a5c00";
+    db [shape=cylinder, label=<<b>MySQL database</b><br/><font point-size="10">users · sports · teams · coach_team · players<br/>matches · match_player · training_sessions<br/>attendances · audit_logs · personal_access_tokens</font>>];
+  }
+
+  user -> pages [label="  clicks, forms"];
+  apijs -> middleware [dir=both, label="  ↓ request: JSON + Authorization: Bearer <token>\l  ↑ response: JSON · 200/201 · 401 · 403 · 409 · 422\l", lhead=cluster_application];
+  models -> db [label="  SQL via PDO\l  (transactions for multi-row saves)\l", lhead=cluster_data];
+}

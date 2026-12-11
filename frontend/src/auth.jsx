@@ -70,6 +70,12 @@ export function can(user, action, teamId) {
       return admin || staffWith('matches') || (teamId === undefined ? coach : coachesTeam);
     case 'recordResult':
       return staffWith('matches') || coachesTeam;
+    case 'viewTraining':
+      return admin || coach || staffWith('training');
+    case 'scheduleTraining':
+      return admin || staffWith('training') || (teamId === undefined ? coach : coachesTeam);
+    case 'recordAttendance':
+      return staffWith('training') || coachesTeam;
     default:
       return false;
   }

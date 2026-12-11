@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Player;
 use App\Models\Team;
 use App\Support\Access;
+use App\Support\AttendanceStats;
 use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -83,13 +84,27 @@ class PlayerController extends Controller
             ->limit(20)
             ->get();
 
+        // FR-27: attendance history per player.
+        $attendance = $player->attendances()
+            ->join('training_sessions', 'training_sessions.id', '=', 'attendances.training_session_id')
+            ->orderByDesc('training_sessions.session_date')
+            ->limit(30)
+            ->get([
+                'attendances.id', 'attendances.status', 'training_sessions.id as training_session_id',
+                'training_sessions.session_date', 'training_sessions.status as session_status',
+            ]);
+        $stats = AttendanceStats::forPlayer($player->id);
+
         return response()->json([
             'data' => $player,
             'matches' => $matches,
+            'attendance' => $attendance,
             'summary' => [
                 'matches_played' => $matches->where('status', 'Completed')->count(),
-                // Attendance and performance statistics arrive with UC-09 and UC-15.
-                'attendance_percentage' => null,
+                'attendance_percentage' => $stats['percentage'],
+                'sessions_held' => $stats['sessions_held'],
+                'sessions_attended' => $stats['attended'],
+                // Performance statistics arrive with UC-15.
                 'statistics' => null,
             ],
             'history' => $history,

@@ -77,10 +77,26 @@ export default function DashboardPage() {
           </section>
         )}
 
-        <section className="card">
-          <h2>Upcoming training</h2>
-          <p className="muted">Training sessions are coming in the next iteration.</p>
-        </section>
+        {data.upcoming_training !== null && (
+          <section className="card">
+            <h2>Upcoming training</h2>
+            {data.upcoming_training.length === 0 ? (
+              <p className="muted">No upcoming training sessions.</p>
+            ) : (
+              <ul className="list">
+                {data.upcoming_training.map((t) => (
+                  <li key={t.id}>
+                    <Link to={`/training/${t.id}`}>{teamLabel(t.team)}</Link>
+                    <small className="muted">
+                      {' '}· {formatDate(t.session_date)} {formatTime(t.start_time)}–{formatTime(t.end_time)}
+                      {t.location ? ` · ${t.location}` : ''}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         <section className="card">
           <h2>Recent updates</h2>
@@ -90,7 +106,7 @@ export default function DashboardPage() {
             <ul className="list">
               {data.recent_updates.map((u) => (
                 <li key={u.id}>
-                  <Link to={`/${u.auditable_type === 'match' ? 'matches' : 'players'}/${u.auditable_id}`}>{u.summary}</Link>
+                  <Link to={`/${{ match: 'matches', training: 'training' }[u.auditable_type] || 'players'}/${u.auditable_id}`}>{u.summary}</Link>
                   <small className="muted"> · {u.user?.name ?? 'System'} · {formatDateTime(u.created_at)}</small>
                 </li>
               ))}

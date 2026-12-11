@@ -131,3 +131,17 @@ tr:last-child td { border-bottom: 0; }
   .details { grid-template-columns: 1fr; }
   .details dt { margin-top: .4rem; }
 }
+
+/* Training attendance (Deliverable 04) */
+.badge.present { background: #dcf1e8; color: #0b5543; }
+.badge.late { background: #fff0cc; color: #6b4a00; }
+.badge.absent { background: #fde4e1; color: #8c1d13; }
+.badge.excused { background: #e1ecf8; color: #1d4673; }
+.attendance-table td { vertical-align: middle; }
+.status-picker { display: inline-flex; border: 1px solid #9aa6a1; border-radius: 6px; overflow: hidden; }
+.status-picker button { font: inherit; font-size: .85rem; border: 0; border-right: 1px solid #9aa6a1; background: #fff; padding: .35rem .6rem; cursor: pointer; min-height: 34px; }
+.status-picker button:last-child { border-right: 0; }
+.status-picker button[aria-pressed='true'] { background: var(--brand); color: #fff; }
+.bulk { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .75rem; }
+.pct-bar { display: inline-block; width: 90px; height: 8px; background: #e8ecea; border-radius: 4px; vertical-align: middle; margin-right: .4rem; overflow: hidden; }
+.pct-bar span { display: block; height: 100%; background: var(--brand); }

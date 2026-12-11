@@ -13,6 +13,8 @@ CSE 321 – Software Engineering, Egypt University of Informatics.
 plus the sports, teams, match scheduling, and dashboard features these flows need.
 See [`docs/FIRST_IMPLEMENTATION.md`](docs/FIRST_IMPLEMENTATION.md) for what works, what is not done yet, and a demo script.
 
+**Deliverable 04** added training sessions and attendance (UC-08, UC-09) and the architecture, ERD and class diagrams: see [`docs/DELIVERABLE_04.md`](docs/DELIVERABLE_04.md).
+
 ---
 
 ## Requirements
@@ -72,7 +74,7 @@ All demo accounts use the password **`Password123`**.
 | `admin@club.test` | Admin | Everything: sports, teams, coach assignment, players, scheduling |
 | `coach@club.test` | Coach | Only Football U17 and Football First Team; records match results |
 | `coach2@club.test` | Coach | Only Basketball U19 and Volleyball Senior |
-| `staff@club.test` | Staff (players, teams, matches) | Registers players, records results |
+| `staff@club.test` | Staff (players, teams, matches, training) | Registers players, records results and attendance |
 | `reception@club.test` | Staff (no modules) | Sees only sports and teams; gets 403 for players and matches |
 | `inactive@club.test` | Deactivated coach | Sign-in is refused with the generic message |
 
@@ -92,10 +94,10 @@ Code style: `vendor/bin/pint --test` (PSR-12, NFR-26) and `npm run lint` in `fro
 
 ```
 backend/
-  app/Http/Controllers/   Auth, Dashboard, Sport, Team, Player, Match controllers
+  app/Http/Controllers/   Auth, Dashboard, Sport, Team, Player, Match, Training controllers
   app/Support/Access.php  Role and permission rules (FR-04, FR-05, FR-06)
   app/Support/Audit.php   Change history: who changed what and when (NFR-21)
-  app/Models/             User, Sport, Team, Player, GameMatch, AuditLog
+  app/Models/             User, Sport, Team, Player, GameMatch, TrainingSession, Attendance, AuditLog
   database/migrations/    MySQL schema with foreign keys (NFR-22)
   database/seeders/       Demo data
   routes/api.php          All REST endpoints
@@ -103,9 +105,11 @@ backend/
 frontend/
   src/api.js              fetch wrapper; sends the token, handles 401/422
   src/auth.jsx            sign-in state and the UI copy of the permission rules
-  src/pages/              Login, Dashboard, Players, Player form/profile, Teams, Sports, Matches, Match detail
+  src/pages/              Login, Dashboard, Players, Player form/profile, Teams, Sports, Matches, Match detail, Training, Training session
 docs/
   FIRST_IMPLEMENTATION.md
+  DELIVERABLE_04.md       What changed in Deliverable 04
+  diagrams/               Architecture, ERD and class diagrams (Graphviz .dot source + .png + .svg)
 ```
 
 ## API summary
@@ -126,3 +130,7 @@ token returns `401`, and a missing permission returns `403`.
 | GET POST PUT | `/matches`, `/matches/{id}` | FR-28, FR-29, FR-31 |
 | POST | `/matches/{id}/postpone`, `/matches/{id}/cancel` | FR-29 |
 | POST | `/matches/{id}/result` | UC-11 · FR-30, FR-32, FR-38 |
+| GET POST PUT | `/training-sessions`, `/training-sessions/{id}` | UC-08 · FR-23, FR-24 |
+| POST | `/training-sessions/{id}/cancel` | UC-08 · FR-24 |
+| POST | `/training-sessions/{id}/attendance` | UC-09 · FR-25, FR-26 |
+| GET | `/teams/{id}/attendance` | UC-09 · FR-27 |
