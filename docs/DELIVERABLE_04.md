@@ -8,7 +8,11 @@
 | Entity Relationship Diagram | [`diagrams/erd.png`](diagrams/erd.png) | [`diagrams/erd.dot`](diagrams/erd.dot) |
 | Class diagram | [`diagrams/class-diagram.png`](diagrams/class-diagram.png) | [`diagrams/class-diagram.dot`](diagrams/class-diagram.dot) |
 
-The diagrams are written in Graphviz. After editing a `.dot` file, re-render it with
+**Enterprise Architect:** [`diagrams/ClubManager_EA.xml`](diagrams/ClubManager_EA.xml) holds all three models and diagrams
+for EA (XMI 2.1). In EA: select a package in the Project Browser → *Publish* ribbon → *Import XML* (older versions:
+*Project → Import/Export → Import Package from XMI*) → choose the file → *Import*.
+
+The PNG diagrams are written in Graphviz. After editing a `.dot` file, re-render it with
 `dot -Tpng -Gdpi=140 erd.dot -o erd.png` (Graphviz: https://graphviz.org/download/).
 
 ![Architecture](diagrams/architecture.png)
