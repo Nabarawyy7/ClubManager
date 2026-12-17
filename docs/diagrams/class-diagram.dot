@@ -28,7 +28,7 @@ digraph Classes {
 
   Player [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Player</b></font></td></tr>
-    <tr><td align="left" balign="left">- id: int<br/>- player_code: string<br/>- full_name: string<br/>- date_of_birth: Date<br/>- position: string<br/>- availability_status: string<br/>- is_archived: bool</td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- player_code: string<br/>- full_name: string<br/>- date_of_birth: Date<br/>- position: string<br/>- availability_status: string<br/>- availability_note: string  (D04)<br/>- expected_return_date: Date  (D04)<br/>- availability_updated_at: DateTime  (D04)<br/>- is_archived: bool</td></tr>
     <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ matches(): GameMatch[]<br/>+ attendances(): Attendance[]<br/>+ isAvailable(): bool</td></tr></table>>];
 
   GameMatch [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
@@ -51,9 +51,14 @@ digraph Classes {
     <tr><td align="left" balign="left">- id: int<br/>- action: string<br/>- auditable_type: string<br/>- auditable_id: int<br/>- summary: string<br/>- changes: array<br/>- created_at: DateTime</td></tr>
     <tr><td align="left" balign="left">+ user(): User</td></tr></table>>];
 
+  Club [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d4673"><font color="white"><i>«model»</i><br/><b>Club</b>  (new in D04)</font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- address: string<br/>- phone: string<br/>- email: string<br/>- website: string<br/>- founded_year: int</td></tr>
+    <tr><td align="left" balign="left">+ <u>current(): Club</u><br/>+ updatedBy(): User</td></tr></table>>];
+
   Access [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>Access</b></font></td></tr>
-    <tr><td align="left" balign="left">+ teamScope(user): int[] | null<br/>+ canSeeTeam(user, teamId): bool<br/>+ canManagePlayers(user): bool<br/>+ canScheduleMatch(user, teamId): bool<br/>+ canRecordResult(user, teamId): bool<br/>+ canScheduleTraining(user, teamId): bool<br/>+ canRecordAttendance(user, teamId): bool<br/>+ deny(message): never</td></tr></table>>];
+    <tr><td align="left" balign="left">+ teamScope(user): int[] | null<br/>+ canSeeTeam(user, teamId): bool<br/>+ canManagePlayers(user): bool<br/>+ canScheduleMatch(user, teamId): bool<br/>+ canRecordResult(user, teamId): bool<br/>+ canScheduleTraining(user, teamId): bool<br/>+ canRecordAttendance(user, teamId): bool<br/>+ canUpdateAvailability(user, teamId): bool  (D04)<br/>+ deny(message): never</td></tr></table>>];
 
   Audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>Audit</b></font></td></tr>
@@ -77,6 +82,7 @@ digraph Classes {
   GameMatch -> Player      [taillabel="0..*", headlabel="0..*", label=" participants"];
   Player -> Attendance     [taillabel="1", headlabel="0..*", label=" has"];
   User  -> AuditLog        [taillabel="1", headlabel="0..*", label=" makes"];
+  User  -> Club            [taillabel="0..1", headlabel="0..*", label=" last edits"];
   // Composition: attendance belongs to its session
   TrainingSession -> Attendance [dir=back, arrowtail=diamond, taillabel="1", headlabel="0..*", label=" records"];
 

@@ -63,6 +63,9 @@ digraph ERD {
     <tr><td align="left">FK</td><td align="left">team_id</td></tr>
     <tr><td></td><td align="left">position</td></tr>
     <tr><td></td><td align="left">availability_status</td></tr>
+    <tr><td></td><td align="left" bgcolor="#dfe8f2">availability_note  (new in D04)</td></tr>
+    <tr><td></td><td align="left" bgcolor="#dfe8f2">expected_return_date  (new in D04)</td></tr>
+    <tr><td></td><td align="left" bgcolor="#dfe8f2">availability_updated_at  (new in D04)</td></tr>
     <tr><td></td><td align="left">is_archived, archived_at</td></tr>
     <tr><td align="left">FK</td><td align="left">created_by, updated_by → users</td></tr>
   </table>>];
@@ -110,6 +113,16 @@ digraph ERD {
     <tr><td colspan="2" align="left"><font point-size="9">UK (training_session_id, player_id)</font></td></tr>
   </table>>];
 
+  clubs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1d4673" colspan="2"><font color="white"><b>clubs</b>  (new in D04)</font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td></td><td align="left">name</td></tr>
+    <tr><td></td><td align="left">address, phone, email, website</td></tr>
+    <tr><td></td><td align="left">founded_year</td></tr>
+    <tr><td align="left">FK</td><td align="left">updated_by → users</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">one row: the club's general information (FR-07)</font></td></tr>
+  </table>>];
+
   audit_logs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#5a6662" colspan="2"><font color="white"><b>audit_logs</b></font></td></tr>
     <tr><td align="left">PK</td><td align="left">id</td></tr>
@@ -134,6 +147,7 @@ digraph ERD {
   players -> attendances       [label="has"];
   users  -> audit_logs         [label="makes changes"];
   users  -> tokens             [label="signs in with"];
+  users  -> clubs              [label="last edits", style=dashed];
 
   {rank=same; users; sports}
 }
