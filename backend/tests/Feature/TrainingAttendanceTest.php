@@ -251,13 +251,14 @@ class TrainingAttendanceTest extends TestCase
         Sanctum::actingAs($this->coach);
 
         // 2 of 4 held sessions (the cancelled one does not count) = 50%.
-        $this->getJson("/api/players/{$player->id}")->assertOk()
-            ->assertJsonPath('summary.attendance_percentage', 50.0)
+        // JSON sends 50.0 as 50, so compare the value, not the int/float type.
+        $profile = $this->getJson("/api/players/{$player->id}")->assertOk()
             ->assertJsonPath('summary.sessions_held', 4);
+        $this->assertEquals(50, $profile->json('summary.attendance_percentage'));
 
-        $this->getJson("/api/teams/{$this->team->id}/attendance")->assertOk()
-            ->assertJsonPath('data.0.percentage', 50.0)
+        $team = $this->getJson("/api/teams/{$this->team->id}/attendance")->assertOk()
             ->assertJsonPath('data.0.attended', 2);
+        $this->assertEquals(50, $team->json('data.0.percentage'));
     }
 
     public function test_dashboard_shows_upcoming_training(): void
