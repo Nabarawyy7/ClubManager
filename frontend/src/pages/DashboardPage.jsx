@@ -106,7 +106,7 @@ export default function DashboardPage() {
             <ul className="list">
               {data.recent_updates.map((u) => (
                 <li key={u.id}>
-                  <Link to={`/${{ match: 'matches', training: 'training' }[u.auditable_type] || 'players'}/${u.auditable_id}`}>{u.summary}</Link>
+                  <Link to={updateLink(u)}>{u.summary}</Link>
                   <small className="muted"> · {u.user?.name ?? 'System'} · {formatDateTime(u.created_at)}</small>
                 </li>
               ))}
@@ -116,4 +116,20 @@ export default function DashboardPage() {
       </div>
     </>
   );
+}
+
+/** Where a "Recent updates" entry leads, by the type of record that changed. */
+function updateLink(u) {
+  switch (u.auditable_type) {
+    case 'match':
+      return `/matches/${u.auditable_id}`;
+    case 'training':
+      return `/training/${u.auditable_id}`;
+    case 'user':
+      return '/users';
+    case 'club':
+      return '/club';
+    default:
+      return `/players/${u.auditable_id}`;
+  }
 }

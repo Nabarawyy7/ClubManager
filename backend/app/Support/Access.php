@@ -42,6 +42,16 @@ class Access
         return $user->isAdmin() || ($user->isStaff() && $user->hasModule('players'));
     }
 
+    /** FR-37: Admin, Coach (own teams), Staff with the players module. */
+    public static function canUpdateAvailability(User $user, int $teamId): bool
+    {
+        if ($user->isAdmin() || ($user->isStaff() && $user->hasModule('players'))) {
+            return true;
+        }
+
+        return $user->isCoach() && self::canSeeTeam($user, $teamId);
+    }
+
     public static function canEditTeams(User $user): bool
     {
         return $user->isAdmin() || ($user->isStaff() && $user->hasModule('teams'));

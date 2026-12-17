@@ -109,6 +109,112 @@ class PlayerController extends Controller
             ],
             'history' => $history,
             'can_manage' => Access::canManagePlayers($request->user()),
+            'can_update_availability' => ! $player->is_archived
+                && Access::canUpdateAvailability($request->user(), (int) $player->team_id),
+        ]);
+    }
+
+    /**
+     * UC-12 / FR-37: set a player's availability with an optional note and expected return date.
+     * The note is administrative: the system gives no diagnosis or treatment advice.
+     */
+    public function updateAvailability(Request $request, Player $player): JsonResponse
+    {
+        if (! Access::canUpdateAvailability($request->user(), (int) $player->team_id)) {
+            Access::deny('You do not have permission to update this player\'s availability.');
+        }
+        if ($player->is_archived) {
+            return response()->json(['message' => 'Archived players cannot be updated.'], 422);
+        }
+
+        $data = $request->validate([
+            'availability_status' => ['required', Rule::in(config('clubmanager.availability_statuses'))],
+            'availability_note' => ['nullable', 'string', 'max:255'],
+            'expected_return_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+        ], [
+            'availability_status.required' => 'Choose an availability status.',
+            'availability_status.in' => 'Availability must be Available, Injured, Suspended, or Unavailable.',
+            'availability_note.max' => 'Keep the note under 255 characters.',
+            'expected_return_date.date_format' => 'Enter the return date as YYYY-MM-DD.',
+            'expected_return_date.after_or_equal' => 'The expected return date cannot be before today.',
+        ]);
+
+        // An Available player has nothing to return from, so the note and date are cleared.
+        if ($data['availability_status'] === 'Available') {
+            $data['availability_note'] = null;
+            $data['expected_return_date'] = null;
+        } else {
+            $note = trim((string) ($data['availability_note'] ?? ''));
+            $data['availability_note'] = $note === '' ? null : $note;
+            $data['expected_return_date'] ??= null;
+        }
+
+        DB::transaction(function () use ($player, $data, $request) {
+            $player->fill($data);
+            $changes = Audit::diff($player);
+            if ($changes === []) {
+                return;
+            }
+            $player->availability_updated_at = now();
+            $player->updated_by = $request->user()->id;
+            $player->save();
+            Audit::log($request->user(), 'availability', $player,
+                "Set availability to {$player->availability_status}"
+                .($player->expected_return_date ? ", expected back {$player->expected_return_date}" : '').'.',
+                $changes);
+        });
+
+        return response()->json([
+            'data' => $player->fresh()->load(['sport:id,name', 'team:id,name,category']),
+            'message' => "{$player->full_name} is now {$player->availability_status}.",
+        ]);
+    }
+
+    /** UC-12 / FR-39: players who are currently not Available, by sport and team. */
+    public function unavailable(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (! Access::canViewPlayers($user)) {
+            Access::deny('You do not have permission to view players.');
+        }
+
+        $filters = $request->validate([
+            'sport_id' => ['nullable', 'integer'],
+            'team_id' => ['nullable', 'integer'],
+            'availability_status' => ['nullable', Rule::in(array_diff(config('clubmanager.availability_statuses'), ['Available']))],
+        ]);
+
+        $query = Player::query()
+            ->with(['sport:id,name', 'team:id,name,category', 'updatedBy:id,name'])
+            ->where('is_archived', false)
+            ->where('availability_status', '!=', 'Available')
+            ->orderBy('sport_id')->orderBy('team_id')->orderBy('full_name');
+
+        foreach (['sport_id', 'team_id', 'availability_status'] as $field) {
+            if (! empty($filters[$field])) {
+                $query->where($field, $filters[$field]);
+            }
+        }
+
+        // FR-39 is limited by FR-06 for Coaches.
+        $scope = Access::teamScope($user);
+        if ($scope !== null) {
+            $query->whereIn('team_id', $scope);
+        }
+
+        $players = $query->get([
+            'id', 'player_code', 'full_name', 'sport_id', 'team_id', 'position', 'availability_status',
+            'availability_note', 'expected_return_date', 'availability_updated_at', 'updated_by',
+        ]);
+        $today = now()->toDateString();
+
+        return response()->json([
+            'data' => $players->map(fn (Player $p) => $p->toArray() + [
+                // A return date that has passed is a reminder to review the status.
+                'return_overdue' => $p->expected_return_date !== null && $p->expected_return_date < $today,
+                'can_update' => Access::canUpdateAvailability($user, (int) $p->team_id),
+            ])->values(),
+            'counts' => $players->countBy('availability_status'),
         ]);
     }
 
@@ -121,6 +227,7 @@ class PlayerController extends Controller
 
         $player = DB::transaction(function () use ($data, $request) {
             $player = Player::create($data + [
+                'availability_updated_at' => now(),
                 'created_by' => $request->user()->id,
                 'updated_by' => $request->user()->id,
             ]);
@@ -148,7 +255,16 @@ class PlayerController extends Controller
 
         DB::transaction(function () use ($player, $data, $request) {
             $player->fill($data);
+            if ($player->isDirty('availability_status')) {
+                // Keep the UC-12 details consistent when the status is changed from the profile form.
+                $player->availability_updated_at = now();
+                if ($player->isAvailable()) {
+                    $player->availability_note = null;
+                    $player->expected_return_date = null;
+                }
+            }
             $changes = Audit::diff($player);
+            unset($changes['availability_updated_at']);
             if ($changes === []) {
                 return;
             }

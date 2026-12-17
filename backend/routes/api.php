@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClubController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\SportController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TrainingController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // UC-01 Log In. Throttled per IP on top of the per-account lockout (NFR-17).
@@ -19,12 +21,27 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/dashboard', DashboardController::class);
 
+    // FR-07 Club general information (added in Deliverable 04).
+    Route::get('/club', [ClubController::class, 'show']);
+    Route::put('/club', [ClubController::class, 'update']);
+
+    // UC-03 Manage Accounts and Roles (added in Deliverable 04).
+    Route::apiResource('users', UserController::class)->only(['index', 'store', 'update']);
+    Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate']);
+    Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate']);
+    Route::post('/users/{user}/unlock', [UserController::class, 'unlock']);
+
     Route::apiResource('sports', SportController::class)->except('show');
 
     Route::get('/coaches', [TeamController::class, 'coaches']);
     Route::apiResource('teams', TeamController::class)->except('show');
     Route::post('/teams/{team}/coaches', [TeamController::class, 'assignCoach']);
     Route::delete('/teams/{team}/coaches/{user}', [TeamController::class, 'removeCoach']);
+
+    // UC-12 Update Player Availability (added in Deliverable 04). Listed before the
+    // players/{player} routes so "unavailable" is not read as a player ID.
+    Route::get('/players/unavailable', [PlayerController::class, 'unavailable']);
+    Route::put('/players/{player}/availability', [PlayerController::class, 'updateAvailability']);
 
     Route::apiResource('players', PlayerController::class)->except('destroy');
     Route::post('/players/{player}/transfer', [PlayerController::class, 'transfer']);

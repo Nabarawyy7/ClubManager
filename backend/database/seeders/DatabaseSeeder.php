@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Attendance;
+use App\Models\Club;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\Sport;
@@ -59,6 +60,13 @@ class DatabaseSeeder extends Seeder
         $bbU19->coaches()->attach($coach2->id);
         $vbSenior->coaches()->attach($coach2->id);
 
+        // FR-07: the club's general information.
+        Club::create([
+            'name' => 'EUI Sports Club', 'address' => 'Knowledge City, New Administrative Capital, Cairo',
+            'phone' => '+20 2 1234 5678', 'email' => 'info@club.test', 'website' => 'https://club.test',
+            'founded_year' => 2019, 'updated_by' => $admin->id,
+        ]);
+
         $roster = [
             [$fbU17, 'FB-001', 'Youssef Hassan', '2009-03-14', 'Goalkeeper', 'Available'],
             [$fbU17, 'FB-002', 'Ahmed Mostafa', '2009-07-02', 'Defender', 'Available'],
@@ -80,15 +88,26 @@ class DatabaseSeeder extends Seeder
             [$vbSenior, 'VB-003', 'Mariam Fouad', '1999-11-11', 'Outside Hitter', 'Available'],
         ];
 
+        $day = fn (int $offset) => now()->addDays($offset)->toDateString();
+
+        // UC-12: administrative notes and expected return dates for the players who are not Available.
+        $availability = [
+            'FB-004' => ['Hamstring injury reported after training.', $day(10)],
+            'FB-007' => ['Suspended for two matches after a red card.', $day(6)],
+            'BB-003' => ['Away for school exams.', $day(-1)], // return date passed: shows as overdue
+        ];
+
         foreach ($roster as [$team, $code, $name, $dob, $position, $status]) {
             Player::create([
                 'player_code' => $code, 'full_name' => $name, 'date_of_birth' => $dob,
                 'sport_id' => $team->sport_id, 'team_id' => $team->id, 'position' => $position,
-                'availability_status' => $status, 'created_by' => $admin->id, 'updated_by' => $admin->id,
+                'availability_status' => $status,
+                'availability_note' => $availability[$code][0] ?? null,
+                'expected_return_date' => $availability[$code][1] ?? null,
+                'availability_updated_at' => now(),
+                'created_by' => $admin->id, 'updated_by' => $admin->id,
             ]);
         }
-
-        $day = fn (int $offset) => now()->addDays($offset)->toDateString();
 
         // Played but no result yet: ready for the UC-11 demo.
         GameMatch::create([

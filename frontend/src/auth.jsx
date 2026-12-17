@@ -55,6 +55,11 @@ export function can(user, action, teamId) {
   const coachesTeam = coach && user.teams.some((t) => t.id === Number(teamId));
 
   switch (action) {
+    case 'manageUsers':
+    case 'manageClub':
+      return admin;
+    case 'updateAvailability':
+      return admin || staffWith('players') || coachesTeam;
     case 'viewPlayers':
       return admin || coach || staffWith('players');
     case 'managePlayers':

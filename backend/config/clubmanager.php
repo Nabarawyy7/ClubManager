@@ -10,6 +10,12 @@ return [
 
     'roles' => ['admin', 'coach', 'staff'],
 
+    // FR-07: name used until the Admin enters the club's details.
+    'default_club_name' => 'Sports Club',
+
+    // NFR-16: minimum password length (letters and digits are also required).
+    'password_min_length' => 8,
+
     // Modules a Staff account can be given access to (FR-04).
     'staff_modules' => ['players', 'teams', 'matches', 'training'],
 

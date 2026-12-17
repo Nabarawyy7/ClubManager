@@ -145,3 +145,9 @@ tr:last-child td { border-bottom: 0; }
 .bulk { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .75rem; }
 .pct-bar { display: inline-block; width: 90px; height: 8px; background: #e8ecea; border-radius: 4px; vertical-align: middle; margin-right: .4rem; overflow: hidden; }
 .pct-bar span { display: block; height: 100%; background: var(--brand); }
+
+/* Deliverable 04 additions */
+.brand small { font-weight: 400; font-size: .9rem; opacity: .85; }
+fieldset.field { border: none; padding: 0; margin: 0 0 1rem; }
+fieldset.field legend { font-weight: 600; margin-bottom: .35rem; }
+fieldset.field .check { display: inline-flex; align-items: center; gap: .35rem; margin-right: 1rem; }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, fieldError } from '../api';
 import { useLookups } from '../hooks';
+import AvailabilityDialog from '../components/AvailabilityDialog';
 import { ConfirmDialog, Notice, StatusBadge, formatDate, formatDateTime, teamLabel } from '../components/ui';
 
 /** FR-20 player profile, with UC-07 A3 (transfer) and A4 (archive). */
@@ -17,6 +18,7 @@ export default function PlayerProfilePage() {
   const [showTransfer, setShowTransfer] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editAvailability, setEditAvailability] = useState(false);
 
   const load = useCallback(() => {
     api(`/players/${id}`).then(setProfile).catch(setError);
@@ -109,7 +111,19 @@ export default function PlayerProfilePage() {
             <dt>Sport</dt><dd>{p.sport?.name}</dd>
             <dt>Team</dt><dd>{teamLabel(p.team)}</dd>
             <dt>Position</dt><dd>{p.position || '—'}</dd>
-            <dt>Availability</dt><dd><StatusBadge value={p.availability_status} /></dd>
+            <dt>Availability</dt>
+            <dd>
+              <StatusBadge value={p.availability_status} />
+              {profile.can_update_availability && (
+                <button className="btn ghost small" onClick={() => setEditAvailability(true)}>Update</button>
+              )}
+            </dd>
+            {p.availability_status !== 'Available' && (
+              <>
+                <dt>Availability note</dt><dd>{p.availability_note || <span className="muted">—</span>}</dd>
+                <dt>Expected back</dt><dd>{formatDate(p.expected_return_date)}</dd>
+              </>
+            )}
             <dt>Last changed</dt><dd>{formatDateTime(p.updated_at)}{p.updated_by ? ` by ${p.updated_by.name}` : ''}</dd>
           </dl>
         </section>
@@ -191,6 +205,17 @@ export default function PlayerProfilePage() {
       >
         <p>Archived players keep their history but can't be added to new sessions or matches.</p>
       </ConfirmDialog>
+      {editAvailability && (
+        <AvailabilityDialog
+          player={p}
+          onCancel={() => setEditAvailability(false)}
+          onSaved={(res) => {
+            setEditAvailability(false);
+            setFlash(res.message);
+            load();
+          }}
+        />
+      )}
     </>
   );
 }

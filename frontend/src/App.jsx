@@ -12,6 +12,9 @@ import MatchesPage from './pages/MatchesPage';
 import MatchDetailPage from './pages/MatchDetailPage';
 import TrainingPage from './pages/TrainingPage';
 import TrainingDetailPage from './pages/TrainingDetailPage';
+import AvailabilityPage from './pages/AvailabilityPage';
+import UsersPage from './pages/UsersPage';
+import ClubPage from './pages/ClubPage';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -43,6 +46,9 @@ export default function App() {
         <Route path="matches/:id" element={<MatchDetailPage />} />
         <Route path="training" element={<TrainingPage />} />
         <Route path="training/:id" element={<TrainingDetailPage />} />
+        <Route path="availability" element={<AvailabilityPage />} />
+        <Route path="users" element={<UsersPage />} />
+        <Route path="club" element={<ClubPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

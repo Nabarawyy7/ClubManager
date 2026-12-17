@@ -14,7 +14,8 @@ class Player extends Model
 
     protected $fillable = [
         'player_code', 'full_name', 'date_of_birth', 'sport_id', 'team_id',
-        'position', 'availability_status', 'is_archived', 'archived_at',
+        'position', 'availability_status', 'availability_note', 'expected_return_date',
+        'availability_updated_at', 'is_archived', 'archived_at',
         'created_by', 'updated_by',
     ];
 
@@ -23,6 +24,7 @@ class Player extends Model
         return [
             'is_archived' => 'boolean',
             'archived_at' => 'datetime',
+            'availability_updated_at' => 'datetime',
         ];
     }
 

@@ -32,15 +32,15 @@ Every protected endpoint checks the role on the server (FR-05), so changing the 
 
 | Item | Status | Planned for |
 |---|---|---|
-| UC-03 Manage Accounts and Roles (FR-03, FR-04) | No screens. Accounts and Staff modules come from the seeder; the database fields and rules are in place. | Next iteration |
-| FR-07 Club general information | Not started | Next iteration |
+| UC-03 Manage Accounts and Roles (FR-03, FR-04) | **Done in Deliverable 04** — see `DELIVERABLE_04.md` | Deliverable 04 |
+| FR-07 Club general information | **Done in Deliverable 04** | Deliverable 04 |
 | UC-05 Define Sport Indicators (FR-33) | Not started | Next iteration |
 | UC-06 Coach and staff records (FR-21, FR-22) | Only coach assignment to teams (FR-13) works | Next iteration |
 | UC-08 Schedule Training, UC-09 Record Attendance (FR-23 – FR-27) | **Done in Deliverable 04** — see `DELIVERABLE_04.md` | Deliverable 04 |
-| UC-12 Update Player Availability (FR-37, FR-39) | Availability is set in the player form; the separate screen with note, return date and unavailable list isn't built | Next iteration |
+| UC-12 Update Player Availability (FR-37, FR-39) | **Done in Deliverable 04** | Deliverable 04 |
 | UC-15 Record Player Statistics (FR-34 – FR-36) | Not started. After saving a result the system says statistics are coming instead of offering the form. | Next iteration |
 | UC-13 Reports (FR-41, FR-42) | Not started | Final iteration |
-| Editing team details from the UI | The API supports it (FR-12); the Teams screen only creates, deactivates and deletes | Next iteration |
+| Editing team details from the UI | **Done in Deliverable 04** | Deliverable 04 |
 | NFR-11/12 backups, NFR-15 HTTPS | Deployment tasks; the app runs on local HTTP for the demo | Deployment |
 | NFR-01–04 performance, NFR-27 coverage % | Not measured yet | Testing phase |
 

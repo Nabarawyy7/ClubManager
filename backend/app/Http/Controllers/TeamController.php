@@ -91,7 +91,7 @@ class TeamController extends Controller
         ]);
     }
 
-    /** FR-14 / FR-45: a team with players or matches can only be deactivated. */
+    /** FR-14 / FR-45: a team with players, matches or training sessions can only be deactivated. */
     public function destroy(Request $request, Team $team): JsonResponse
     {
         $this->adminOnly($request);
@@ -209,6 +209,8 @@ class TeamController extends Controller
         return [
             'players' => $team->players()->count(),
             'matches' => $team->matches()->count(),
+            // FR-12 / FR-14 also protect teams with training history (added in Deliverable 04).
+            'training_sessions' => $team->trainingSessions()->count(),
         ];
     }
 
@@ -217,7 +219,7 @@ class TeamController extends Controller
         $parts = [];
         foreach ($deps as $name => $count) {
             if ($count > 0) {
-                $parts[] = "{$count} {$name}";
+                $parts[] = $count.' '.str_replace('_', ' ', $name);
             }
         }
 

@@ -5,10 +5,12 @@ import { ConfirmDialog, Field, Notice, teamLabel } from '../components/ui';
 
 const EMPTY = { sport_id: '', name: '', category: '' };
 
-/** Teams (FR-11 to FR-15). */
+/** Teams (FR-11 to FR-15). Editing team details (FR-12) added in Deliverable 04. */
 export default function TeamsPage() {
   const { user } = useAuth();
   const isAdmin = can(user, 'manageTeams');
+  const canEdit = can(user, 'editTeams');
+  const showActions = isAdmin || canEdit;
   const [sports, setSports] = useState([]);
   const [teams, setTeams] = useState(null);
   const [sportFilter, setSportFilter] = useState('');
@@ -42,11 +44,28 @@ export default function TeamsPage() {
     setFlash({ kind: 'error', text: Object.values(err.errors || {})[0]?.[0] || err.message });
   }
 
-  async function create(e) {
+  function openCreate() {
+    setError(null);
+    setForm(EMPTY);
+    setFormOpen((o) => !o || Boolean(form.id));
+  }
+
+  function openEdit(team) {
+    setError(null);
+    setForm({ id: team.id, sport_id: String(team.sport_id), name: team.name, category: team.category || '' });
+    setFormOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function save(e) {
     e.preventDefault();
     setError(null);
+    const { id, ...fields } = form;
+    const body = { ...fields, sport_id: Number(fields.sport_id) || null };
     try {
-      const res = await api('/teams', { method: 'POST', body: { ...form, sport_id: Number(form.sport_id) || null } });
+      const res = id
+        ? await api(`/teams/${id}`, { method: 'PUT', body })
+        : await api('/teams', { method: 'POST', body });
       setForm(EMPTY);
       setFormOpen(false);
       done(res);
@@ -102,20 +121,21 @@ export default function TeamsPage() {
       <div className="page-head">
         <h1>Teams</h1>
         {isAdmin && (
-          <button className="btn primary" onClick={() => setFormOpen((o) => !o)}>
-            {formOpen ? 'Close' : 'Create team'}
+          <button className="btn primary" onClick={openCreate}>
+            {formOpen && !form.id ? 'Close' : 'Create team'}
           </button>
         )}
       </div>
       <Notice kind={flash.kind} onClose={() => setFlash({ ...flash, text: '' })}>{flash.text}</Notice>
 
       {formOpen && (
-        <form className="card form" onSubmit={create} noValidate>
+        <form className="card form" onSubmit={save} noValidate>
+          <h2>{form.id ? `Edit ${form.name || 'team'}` : 'New team'}</h2>
           <div className="form-grid">
             <Field label="Sport" name="sport_id" error={error} required>
               <select id="sport_id" value={form.sport_id} onChange={(e) => setForm({ ...form, sport_id: e.target.value })}>
                 <option value="">Choose a sport</option>
-                {sports.filter((s) => s.is_active).map((s) => (
+                {sports.filter((s) => s.is_active || String(s.id) === form.sport_id).map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
@@ -127,8 +147,12 @@ export default function TeamsPage() {
               <input id="category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} maxLength={100} />
             </Field>
           </div>
+          {form.id && <p className="muted">The sport can only change while the team has no players, matches or training sessions.</p>}
           <div className="actions">
-            <button className="btn primary" type="submit">Create team</button>
+            {form.id && (
+              <button className="btn ghost" type="button" onClick={() => { setForm(EMPTY); setFormOpen(false); }}>Cancel</button>
+            )}
+            <button className="btn primary" type="submit">{form.id ? 'Save changes' : 'Create team'}</button>
           </div>
         </form>
       )}
@@ -163,7 +187,7 @@ export default function TeamsPage() {
                 <th>Category</th>
                 <th>Coaches</th>
                 <th>Players</th>
-                {isAdmin && <th><span className="sr-only">Actions</span></th>}
+                {showActions && <th><span className="sr-only">Actions</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -201,14 +225,17 @@ export default function TeamsPage() {
                     )}
                   </td>
                   <td>{t.players_count}</td>
-                  {isAdmin && (
+                  {showActions && (
                     <td className="row-actions">
-                      {t.is_active ? (
+                      {canEdit && <button className="btn ghost small" onClick={() => openEdit(t)}>Edit</button>}
+                      {isAdmin && (t.is_active ? (
                         <button className="btn ghost small" onClick={() => setConfirm({ team: t, action: 'deactivate' })}>Deactivate</button>
                       ) : (
                         <button className="btn ghost small" onClick={() => setConfirm({ team: t, action: 'activate' })}>Reactivate</button>
+                      ))}
+                      {isAdmin && (
+                        <button className="btn danger small" onClick={() => setConfirm({ team: t, action: 'delete' })}>Delete</button>
                       )}
-                      <button className="btn danger small" onClick={() => setConfirm({ team: t, action: 'delete' })}>Delete</button>
                     </td>
                   )}
                 </tr>
