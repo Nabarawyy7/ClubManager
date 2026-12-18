@@ -17,7 +17,8 @@ return [
     'password_min_length' => 8,
 
     // Modules a Staff account can be given access to (FR-04).
-    'staff_modules' => ['players', 'teams', 'matches', 'training'],
+    // "staff" (Deliverable 05) opens the coaches and staff directory with contact details (FR-22).
+    'staff_modules' => ['players', 'teams', 'matches', 'training', 'staff'],
 
     'attendance_statuses' => ['Present', 'Absent', 'Late', 'Excused'],
 

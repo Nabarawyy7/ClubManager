@@ -9,7 +9,7 @@ use App\Models\User;
  *
  * - Admin: everything.
  * - Coach: only the teams assigned to them; can schedule matches and record results for those teams.
- * - Staff: only the modules the Admin gave them ("players", "teams", "matches", "training").
+ * - Staff: only the modules the Admin gave them ("players", "teams", "matches", "training", "staff").
  *
  * Controllers call these before reading or changing data. A failed check returns HTTP 403.
  */
@@ -105,6 +105,52 @@ class Access
         }
 
         return $user->isCoach() && self::canSeeTeam($user, $teamId);
+    }
+
+    /** UC-05 / FR-33: only the Admin defines indicators. */
+    public static function canManageIndicators(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /** FR-34 / FR-35: the same people who record the match result. */
+    public static function canRecordStatistics(User $user, int $teamId): bool
+    {
+        return self::canRecordResult($user, $teamId);
+    }
+
+    /** FR-36: Admin, Coach (own teams), Staff with the players or matches module. */
+    public static function canViewStatistics(User $user, int $teamId): bool
+    {
+        if ($user->isAdmin() || ($user->isStaff() && ($user->hasModule('players') || $user->hasModule('matches')))) {
+            return true;
+        }
+
+        return $user->isCoach() && self::canSeeTeam($user, $teamId);
+    }
+
+    /** UC-13 / FR-41: Admin and Coach (Coach limited to own teams by teamScope). */
+    public static function canViewReports(User $user): bool
+    {
+        return $user->isAdmin() || $user->isCoach();
+    }
+
+    /** FR-21: only the Admin adds, edits and deactivates coach and staff records. */
+    public static function canManageStaff(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /** FR-22: Admin, and Staff with the teams or staff module. */
+    public static function canViewStaffDirectory(User $user): bool
+    {
+        return $user->isAdmin() || ($user->isStaff() && ($user->hasModule('staff') || $user->hasModule('teams')));
+    }
+
+    /** FR-22: contact details only for the Admin and Staff with the staff module. */
+    public static function canSeeStaffContacts(User $user): bool
+    {
+        return $user->isAdmin() || ($user->isStaff() && $user->hasModule('staff'));
     }
 
     public static function deny(string $message = 'You do not have permission to do this.'): never

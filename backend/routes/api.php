@@ -3,9 +3,13 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClubController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IndicatorController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SportController;
+use App\Http\Controllers\StaffMemberController;
+use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\UserController;
@@ -59,4 +63,28 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/training-sessions/{session}/cancel', [TrainingController::class, 'cancel']);
     Route::post('/training-sessions/{session}/attendance', [TrainingController::class, 'recordAttendance']);
     Route::get('/teams/{team}/attendance', [TrainingController::class, 'teamAttendance']);
+
+    // UC-05 Define Sport Indicators (added in Deliverable 05).
+    Route::get('/indicators', [IndicatorController::class, 'index']);
+    Route::post('/indicators', [IndicatorController::class, 'store']);
+    Route::put('/indicators/{indicator}', [IndicatorController::class, 'update']);
+    Route::delete('/indicators/{indicator}', [IndicatorController::class, 'destroy']);
+    Route::post('/indicators/{indicator}/deactivate', [IndicatorController::class, 'deactivate']);
+    Route::post('/indicators/{indicator}/activate', [IndicatorController::class, 'activate']);
+
+    // UC-15 Record Player Statistics and FR-36 season totals (added in Deliverable 05).
+    Route::get('/matches/{match}/statistics', [StatisticsController::class, 'showMatch']);
+    Route::put('/matches/{match}/statistics', [StatisticsController::class, 'saveMatch']);
+    Route::get('/players/{player}/statistics', [StatisticsController::class, 'player']);
+    Route::get('/teams/{team}/statistics', [StatisticsController::class, 'team']);
+
+    // UC-13 Generate Performance Report (added in Deliverable 05).
+    Route::get('/reports', ReportController::class);
+
+    // UC-06 Manage Coaches and Staff (added in Deliverable 05).
+    Route::apiResource('staff-members', StaffMemberController::class)
+        ->parameters(['staff-members' => 'staffMember'])
+        ->except('show');
+    Route::post('/staff-members/{staffMember}/deactivate', [StaffMemberController::class, 'deactivate']);
+    Route::post('/staff-members/{staffMember}/reactivate', [StaffMemberController::class, 'reactivate']);
 });

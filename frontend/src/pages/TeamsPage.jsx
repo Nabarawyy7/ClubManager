@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { can, useAuth } from '../auth';
 import { ConfirmDialog, Field, Notice, teamLabel } from '../components/ui';
@@ -195,6 +196,9 @@ export default function TeamsPage() {
                 <tr key={t.id}>
                   <td>
                     {t.name} {!t.is_active && <span className="badge archived">Inactive</span>}
+                    {can(user, 'viewStatistics', t.id) && (
+                      <div><Link className="small-link" to={`/teams/${t.id}/statistics`}>Season statistics</Link></div>
+                    )}
                   </td>
                   <td>{t.sport?.name}</td>
                   <td>{t.category || '—'}</td>

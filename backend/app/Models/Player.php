@@ -59,4 +59,10 @@ class Player extends Model
     {
         return $this->availability_status === 'Available';
     }
+
+    /** UC-15: this player's match statistics. */
+    public function statistics(): HasMany
+    {
+        return $this->hasMany(PlayerStatistic::class);
+    }
 }

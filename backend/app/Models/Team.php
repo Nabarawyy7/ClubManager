@@ -51,6 +51,6 @@ class Team extends Model
 
     public function label(): string
     {
-        return $this->category !== '' ? "{$this->name} ({$this->category})" : $this->name;
+        return (string) $this->category !== '' ? "{$this->name} ({$this->category})" : $this->name;
     }
 }

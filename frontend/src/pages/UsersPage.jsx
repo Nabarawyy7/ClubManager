@@ -4,7 +4,7 @@ import { useAuth } from '../auth';
 import { ConfirmDialog, Field, Notice, teamLabel } from '../components/ui';
 
 const ROLE_LABEL = { admin: 'Admin', coach: 'Coach', staff: 'Staff' };
-const MODULE_LABEL = { players: 'Players', teams: 'Teams', matches: 'Matches', training: 'Training' };
+const MODULE_LABEL = { players: 'Players', teams: 'Teams', matches: 'Matches', training: 'Training', staff: 'Staff directory' };
 const EMPTY = { name: '', email: '', password: '', role: 'staff', modules: [] };
 
 /** UC-03 Manage Accounts and Roles (FR-03, FR-04). Admin only. */

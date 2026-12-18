@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Models\AuditLog;
 use App\Models\GameMatch;
 use App\Models\Player;
+use App\Models\SportIndicator;
+use App\Models\StaffMember;
 use App\Models\TrainingSession;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +33,8 @@ class Audit
             $model instanceof Player => 'player',
             $model instanceof GameMatch => 'match',
             $model instanceof TrainingSession => 'training',
+            $model instanceof SportIndicator => 'indicator',
+            $model instanceof StaffMember => 'staff',
             default => strtolower(class_basename($model)),
         };
     }

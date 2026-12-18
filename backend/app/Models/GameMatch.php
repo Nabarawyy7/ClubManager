@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A match. Named GameMatch because "match" is a reserved word in PHP 8.
@@ -62,5 +63,11 @@ class GameMatch extends Model
     public function hasStarted(): bool
     {
         return $this->match_date <= now()->toDateString();
+    }
+
+    /** UC-15: statistics recorded for this match. */
+    public function statistics(): HasMany
+    {
+        return $this->hasMany(PlayerStatistic::class, 'match_id');
     }
 }

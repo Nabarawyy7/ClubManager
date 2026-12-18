@@ -174,5 +174,8 @@ class DatabaseSeeder extends Seeder
         $session($fbSenior, 1, '19:00:00', '20:30:00', 'Club Main Pitch');
         $session($bbU19, 0, '17:00:00', '18:30:00', 'Indoor Hall');
         $session($vbSenior, 4, '18:00:00', '19:30:00', 'Indoor Hall');
+
+        // Deliverable 05 demo data: indicators, statistics and staff records.
+        $this->call(Deliverable05Seeder::class);
     }
 }

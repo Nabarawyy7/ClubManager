@@ -15,6 +15,11 @@ import TrainingDetailPage from './pages/TrainingDetailPage';
 import AvailabilityPage from './pages/AvailabilityPage';
 import UsersPage from './pages/UsersPage';
 import ClubPage from './pages/ClubPage';
+import IndicatorsPage from './pages/IndicatorsPage';
+import MatchStatisticsPage from './pages/MatchStatisticsPage';
+import TeamStatisticsPage from './pages/TeamStatisticsPage';
+import ReportsPage from './pages/ReportsPage';
+import StaffPage from './pages/StaffPage';
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -44,6 +49,11 @@ export default function App() {
         <Route path="sports" element={<SportsPage />} />
         <Route path="matches" element={<MatchesPage />} />
         <Route path="matches/:id" element={<MatchDetailPage />} />
+        <Route path="matches/:id/statistics" element={<MatchStatisticsPage />} />
+        <Route path="teams/:id/statistics" element={<TeamStatisticsPage />} />
+        <Route path="indicators" element={<IndicatorsPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="staff" element={<StaffPage />} />
         <Route path="training" element={<TrainingPage />} />
         <Route path="training/:id" element={<TrainingDetailPage />} />
         <Route path="availability" element={<AvailabilityPage />} />

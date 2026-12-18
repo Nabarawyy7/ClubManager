@@ -2,3 +2,6 @@
 .idea/
 .vscode/
 *.log
+
+# Database backups made by scripts/windows/backup-database.bat (NFR-11)
+/backups/

@@ -47,6 +47,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={submit} noValidate>
+        <img className="login-logo" src="/eui-logo.png" alt="Egypt University of Informatics" />
         <h1>ClubManager</h1>
         <p className="muted">Sign in to manage your club.</p>
         <Notice kind="info">{!error && notice}</Notice>

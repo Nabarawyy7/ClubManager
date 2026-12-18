@@ -26,4 +26,10 @@ class Sport extends Model
     {
         return $this->hasMany(Player::class);
     }
+
+    /** UC-05: this sport's performance indicators. */
+    public function indicators(): HasMany
+    {
+        return $this->hasMany(SportIndicator::class)->orderBy('sort_order')->orderBy('name');
+    }
 }

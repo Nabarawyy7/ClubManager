@@ -66,7 +66,9 @@ export default function MatchDetailPage() {
       });
       setUnavailablePrompt(null);
       setEditingResult(false);
-      setFlash({ kind: 'success', text: res.message });
+      // UC-11 step 9: offer Record statistics (UC-15) straight after saving.
+      const offer = res.next?.record_statistics_available && permissions.can_record_statistics;
+      setFlash({ kind: 'success', text: offer ? `${res.message} You can now record player statistics below.` : res.message });
       load();
     } catch (err) {
       // A3: some players are not Available, so ask the user to confirm or remove them.
@@ -180,10 +182,26 @@ export default function MatchDetailPage() {
         <Notice kind="info">Results are recorded by the team's coach or staff with the matches module.</Notice>
       )}
 
-      {completed && permissions.can_record_result && !editingResult && (
-        <div className="card">
-          <p>Result saved. Record statistics will be available in the next iteration (UC-15).</p>
-          <button className="btn ghost" onClick={() => setEditingResult(true)}>Correct result</button>
+      {completed && (permissions.can_view_statistics || permissions.can_record_result) && !editingResult && (
+        <div className="card next-step">
+          <div>
+            <h2>Player statistics</h2>
+            <p className="muted">
+              {info.statistics_count > 0
+                ? `${info.statistics_count} value(s) recorded for this match.`
+                : 'No statistics recorded for this match yet.'}
+            </p>
+          </div>
+          <div className="actions">
+            {permissions.can_view_statistics && (
+              <Link className={`btn ${permissions.can_record_statistics ? 'primary' : 'ghost'}`} to={`/matches/${id}/statistics`}>
+                {permissions.can_record_statistics ? (info.statistics_count > 0 ? 'Edit statistics' : 'Record statistics') : 'View statistics'}
+              </Link>
+            )}
+            {permissions.can_record_result && (
+              <button className="btn ghost" onClick={() => setEditingResult(true)}>Correct result</button>
+            )}
+          </div>
         </div>
       )}
 

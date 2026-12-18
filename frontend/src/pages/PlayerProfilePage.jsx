@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, fieldError } from '../api';
 import { useLookups } from '../hooks';
 import AvailabilityDialog from '../components/AvailabilityDialog';
+import PlayerSeasonStats from '../components/PlayerSeasonStats';
 import { ConfirmDialog, Notice, StatusBadge, formatDate, formatDateTime, teamLabel } from '../components/ui';
 
 /** FR-20 player profile, with UC-07 A3 (transfer) and A4 (archive). */
@@ -138,7 +139,6 @@ export default function PlayerProfilePage() {
                 ? <span className="muted">No sessions recorded yet</span>
                 : `${profile.summary.attendance_percentage}% (${profile.summary.sessions_attended} of ${profile.summary.sessions_held} sessions)`}
             </dd>
-            <dt>Statistics</dt><dd className="muted">Available when match statistics are added</dd>
           </dl>
         </section>
 
@@ -193,6 +193,8 @@ export default function PlayerProfilePage() {
           )}
         </section>
       </div>
+
+      <PlayerSeasonStats playerId={id} />
 
       <ConfirmDialog
         open={confirmArchive}

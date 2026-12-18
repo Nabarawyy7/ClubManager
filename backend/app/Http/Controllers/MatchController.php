@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\GameMatch;
 use App\Models\Player;
+use App\Models\PlayerStatistic;
+use App\Models\SportIndicator;
 use App\Models\Team;
 use App\Support\Access;
 use App\Support\Audit;
@@ -83,7 +85,10 @@ class MatchController extends Controller
             'permissions' => [
                 'can_schedule' => Access::canScheduleMatch($user, (int) $match->team_id),
                 'can_record_result' => Access::canRecordResult($user, (int) $match->team_id),
+                'can_record_statistics' => Access::canRecordStatistics($user, (int) $match->team_id),
+                'can_view_statistics' => Access::canViewStatistics($user, (int) $match->team_id),
             ],
+            'statistics_count' => $match->statistics()->count(),
             'result_blocked_reason' => $this->resultBlockedReason($match),
         ]);
     }
@@ -277,7 +282,8 @@ class MatchController extends Controller
         $before = ['team_score' => $match->team_score, 'opponent_score' => $match->opponent_score];
 
         // Step 8: save result and participants together, or not at all (NFR-13).
-        DB::transaction(function () use ($match, $data, $ids, $players, $request, $wasCompleted, $before) {
+        $statsRemoved = 0;
+        DB::transaction(function () use ($match, $data, $ids, $players, $request, $wasCompleted, $before, &$statsRemoved) {
             $match->forceFill([
                 'team_score' => (int) $data['team_score'],
                 'opponent_score' => (int) $data['opponent_score'],
@@ -293,6 +299,9 @@ class MatchController extends Controller
             }
             $match->participants()->sync($sync);
 
+            // NFR-23: statistics of players no longer listed as participants are removed with the correction.
+            $statsRemoved = PlayerStatistic::where('match_id', $match->id)->whereNotIn('player_id', $ids ?: [0])->delete();
+
             $score = "{$data['team_score']}-{$data['opponent_score']}";
             Audit::log(
                 $request->user(),
@@ -303,15 +312,19 @@ class MatchController extends Controller
                     'team_score' => ['from' => $before['team_score'], 'to' => (int) $data['team_score']],
                     'opponent_score' => ['from' => $before['opponent_score'], 'to' => (int) $data['opponent_score']],
                     'participants' => $ids,
-                ],
+                ] + ($statsRemoved ? ['statistics_removed' => $statsRemoved] : []),
             );
         });
 
         return response()->json([
             'data' => $match->fresh()->load(['participants:players.id,players.full_name,players.player_code,players.availability_status']),
-            'message' => $wasCompleted ? 'The result was updated.' : 'The result was saved and the match is now Completed.',
-            // Step 9: offer Record statistics (UC-15, not in this version).
-            'next' => ['record_statistics_available' => false],
+            'message' => ($wasCompleted ? 'The result was updated.' : 'The result was saved and the match is now Completed.')
+                .($statsRemoved ? " {$statsRemoved} statistic(s) of players no longer in the match were removed." : ''),
+            // Step 9 / A1: offer Record statistics (UC-15) when the sport has active indicators.
+            'next' => [
+                'record_statistics_available' => $ids !== []
+                    && SportIndicator::where('sport_id', $match->sport_id)->where('is_active', true)->exists(),
+            ],
         ]);
     }
 

@@ -122,14 +122,24 @@ export default function DashboardPage() {
 function updateLink(u) {
   switch (u.auditable_type) {
     case 'match':
-      return `/matches/${u.auditable_id}`;
+      return u.action === 'statistics' ? `/matches/${u.auditable_id}/statistics` : `/matches/${u.auditable_id}`;
+    case 'indicator':
+      return '/indicators';
+    case 'staff':
+      return '/staff';
+    case 'team':
+      return '/teams';
+    case 'sport':
+      return '/sports';
     case 'training':
       return `/training/${u.auditable_id}`;
     case 'user':
       return '/users';
     case 'club':
       return '/club';
-    default:
+    case 'player':
       return `/players/${u.auditable_id}`;
+    default:
+      return '/';
   }
 }

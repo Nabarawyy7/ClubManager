@@ -81,6 +81,17 @@ export function can(user, action, teamId) {
       return admin || staffWith('training') || (teamId === undefined ? coach : coachesTeam);
     case 'recordAttendance':
       return staffWith('training') || coachesTeam;
+    case 'manageIndicators':
+    case 'manageStaff':
+      return admin;
+    case 'recordStatistics':
+      return staffWith('matches') || coachesTeam;
+    case 'viewStatistics':
+      return admin || staffWith('players') || staffWith('matches') || (teamId === undefined ? coach : coachesTeam);
+    case 'viewReports':
+      return admin || coach;
+    case 'viewStaff':
+      return admin || staffWith('staff') || staffWith('teams');
     default:
       return false;
   }
