@@ -9,7 +9,7 @@ CSE 321 – Software Engineering, Egypt University of Informatics.
 | Application | Laravel 12 REST API + Sanctum tokens | [`backend/`](backend) |
 | Data | MySQL 8 (SQLite also works for a quick local run) | `backend/database/migrations` |
 
-**First implementation scope** (Deliverable 6): UC-01 Log In, UC-07 Register and Manage Players, UC-11 Record Match Result,
+**First implementation scope** (Deliverable 3): UC-01 Log In, UC-07 Register and Manage Players, UC-11 Record Match Result,
 plus the sports, teams, match scheduling, and dashboard features these flows need.
 See [`docs/FIRST_IMPLEMENTATION.md`](docs/FIRST_IMPLEMENTATION.md) for what works, what is not done yet, and a demo script.
 
