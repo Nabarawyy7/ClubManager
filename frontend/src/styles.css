@@ -225,3 +225,5 @@ fieldset.field .check { display: inline-flex; align-items: center; gap: .35rem; 
 .rename-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
 /* Keeps the visually hidden column headings inside the scrolling table (NFR-08). */
 .table-wrap { position: relative; }
+/* The picker clips its corners, so draw the keyboard focus outline inside each button (NFR-09). */
+.status-picker button:focus-visible { outline-offset: -3px; }

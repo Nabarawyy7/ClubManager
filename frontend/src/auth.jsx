@@ -19,7 +19,10 @@ export function AuthProvider({ children }) {
     if (!tokenStore.get()) return;
     api('/me')
       .then((data) => setUser(data.user))
-      .catch(() => clear())
+      .catch((err) => {
+        // A 401 is already handled above, with its "session has ended" message (NFR-18).
+        if (err.status !== 401) clear();
+      })
       .finally(() => setLoading(false));
   }, [clear]);
 

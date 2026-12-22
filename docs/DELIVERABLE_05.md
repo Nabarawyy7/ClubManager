@@ -72,6 +72,8 @@ setup, backup and restore scripts. With it, all fifteen use cases from Deliverab
 |---|---|
 | Adding an indicator with an empty display order caused a server error | An empty order adds the indicator at the end |
 | Teams, Availability, Indicators, Staff and Users scrolled sideways at 360 px | Hidden column headings stay inside the scrolling table |
+| The keyboard focus outline of the attendance buttons was cut off | Drawn inside each button |
+| Reloading after a session ended did not say why the sign-in page opened | The "session has ended" message is kept |
 | Staff could open the report form by its address | The page explains who can generate reports |
 | "Recent updates" entries for sports, teams and other non-player records linked to a player page that doesn't exist | Each record type now links to its own page |
 
