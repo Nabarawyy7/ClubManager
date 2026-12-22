@@ -22,15 +22,28 @@ What each deliverable added: [`docs/FIRST_IMPLEMENTATION.md`](docs/FIRST_IMPLEME
 | PHP | 8.4.1 or newer (the locked packages need it; XAMPP's own PHP 8.2 is too old), with `pdo_mysql` and `pdo_sqlite` | [Laravel Herd](https://herd.laravel.com/windows) (includes PHP and Composer) |
 | Composer | 2 | included in Herd |
 | Node.js and npm | 18 or newer | [nodejs.org](https://nodejs.org) or Herd |
-| MySQL or MariaDB | MySQL 8 or MariaDB 10.6+ | [XAMPP](https://www.apachefriends.org) (only MySQL needs to run) |
+| MySQL or MariaDB | MySQL 5.7+ or MariaDB 10.3+ (tested with MariaDB 10.11) | [XAMPP](https://www.apachefriends.org) (only MySQL needs to run) |
+| Git | any (optional) | [git-scm.com](https://git-scm.com), or download the ZIP instead |
+
+## Get the code
+
+```bash
+git clone https://github.com/Nabarawyy7/ClubManager.git
+```
+
+Without Git: on GitHub select **Code → Download ZIP** and extract the whole ZIP before running anything.
 
 ## Quick start on Windows (XAMPP)
 
 1. Open the XAMPP Control Panel and start **MySQL**.
 2. Double-click **`scripts\windows\setup.bat`** (first time only). It installs the packages, creates `backend\.env`,
-   creates the `clubmanager` database and tables, and loads the demo data.
+   creates the `clubmanager` database and tables, and loads the demo data. If it stops, fix the problem it reports and
+   run it again: demo data that is already there is not added twice.
 3. Double-click **`scripts\windows\start.bat`**. It starts the API and the website and opens
-   http://localhost:5173. Close the two "keep open" windows to stop.
+   http://localhost:5173. If the page is empty at first, wait a few seconds and refresh it.
+4. Sign in with `admin@club.test` and `Password123` (see [Demo accounts](#demo-accounts)).
+
+To stop, close the two "keep open" windows. Next time, only steps 1 and 3 are needed.
 
 `backend\.env` uses XAMPP's default MySQL account: user `root` with an empty password. If your MySQL has a password,
 put it after `DB_PASSWORD=` in `backend\.env` yourself.
@@ -51,7 +64,7 @@ cd backend
 composer install
 cp .env.example .env              # Windows: copy .env.example .env
 php artisan key:generate
-php artisan migrate --seed        # creates the clubmanager database if it does not exist, then the tables and demo data
+php artisan migrate --seed --force # creates the clubmanager database if it does not exist, then the tables and demo data
 php artisan serve                 # API on http://127.0.0.1:8000
 
 # Frontend, in a second terminal
@@ -124,7 +137,7 @@ frontend/
   src/components/         Layout, form and dialog helpers, bar chart, season picker
   src/pages/              one file per screen
 scripts/windows/          setup, start, backup, restore and reset scripts
-docs/                     deliverable notes and diagrams (architecture, ERD, class diagram)
+docs/                     deliverable notes, diagrams (architecture, ERD, class diagram) and the Deliverable 05 report
 ```
 
 ## API summary

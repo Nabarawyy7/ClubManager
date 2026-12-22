@@ -28,21 +28,23 @@ Run instructions are in the [README](../README.md).
 
 Every protected endpoint checks the role on the server (FR-05), so changing the frontend can't bypass it.
 
-## 6.2 What is not complete yet
+## 6.2 What was not complete in this version
 
 | Item | Status | Planned for |
 |---|---|---|
 | UC-03 Manage Accounts and Roles (FR-03, FR-04) | **Done in Deliverable 04** — see `DELIVERABLE_04.md` | Deliverable 04 |
 | FR-07 Club general information | **Done in Deliverable 04** | Deliverable 04 |
-| UC-05 Define Sport Indicators (FR-33) | Not started | Next iteration |
-| UC-06 Coach and staff records (FR-21, FR-22) | Only coach assignment to teams (FR-13) works | Next iteration |
+| UC-05 Define Sport Indicators (FR-33) | **Done in Deliverable 05** — see `DELIVERABLE_05.md` | Deliverable 05 |
+| UC-06 Coach and staff records (FR-21, FR-22) | **Done in Deliverable 05** | Deliverable 05 |
 | UC-08 Schedule Training, UC-09 Record Attendance (FR-23 – FR-27) | **Done in Deliverable 04** — see `DELIVERABLE_04.md` | Deliverable 04 |
 | UC-12 Update Player Availability (FR-37, FR-39) | **Done in Deliverable 04** | Deliverable 04 |
-| UC-15 Record Player Statistics (FR-34 – FR-36) | Not started. After saving a result the system says statistics are coming instead of offering the form. | Next iteration |
-| UC-13 Reports (FR-41, FR-42) | Not started | Final iteration |
+| UC-15 Record Player Statistics (FR-34 – FR-36) | **Done in Deliverable 05** | Deliverable 05 |
+| UC-13 Reports (FR-41, FR-42) | **Done in Deliverable 05** | Deliverable 05 |
 | Editing team details from the UI | **Done in Deliverable 04** | Deliverable 04 |
-| NFR-11/12 backups, NFR-15 HTTPS | Deployment tasks; the app runs on local HTTP for the demo | Deployment |
-| NFR-01–04 performance, NFR-27 coverage % | Not measured yet | Testing phase |
+| NFR-11/12 backups | **Done in Deliverable 05** (backup and restore scripts) | Deliverable 05 |
+| NFR-15 HTTPS | Deployment task; the app runs on local HTTP for the demo | Deployment |
+| NFR-01 page load | **Measured in Deliverable 05** (TC-59) | Deliverable 05 |
+| NFR-02–04 performance, NFR-27 coverage % | Not measured | — |
 
 ## 6.3 How to run and demonstrate
 
@@ -80,15 +82,15 @@ Signed in as `coach@club.test`:
 3. Back to Al Ahly U17: enter `-1` as a score → "Scores must be whole numbers (0 or more)" (E2).
 4. Enter 3 – 1, tick five players including **Mohamed Tarek (Injured)**, then **Save result** → the warning
    dialog lists him. Confirm (A3, FR-38).
-5. The match is now **Completed** with the score, participants and who recorded it (step 8). The confirmation
-   says statistics come in the next iteration (step 9 / UC-15).
+5. The match is now **Completed** with the score, participants and who recorded it (step 8). The page
+   offers **Record statistics** (step 9 / UC-15, added in Deliverable 05).
 6. **Correct result** → change to 3 – 2 and save (A2). The change appears on the dashboard under Recent updates.
 7. Try **Cancel match** on a completed match → there is no cancel button, and the API refuses it (FR-29).
 8. Sign in as `coach2@club.test` → the Football matches are not listed at all (FR-31, FR-06).
 
 ### Automated tests
 
-`cd backend && php artisan test` runs the PHPUnit feature tests (46 at this deliverable, 64 after Deliverable 04) against an in-memory database:
+`cd backend && php artisan test` runs the PHPUnit feature tests (46 in the first version, 127 in the final version) against an in-memory database:
 
 - `AuthTest`: sign-in, generic errors, deactivated account, 5-attempt lockout and unlock after 15 minutes, 401 on every protected list, sign-out, 30-minute idle expiry
 - `PlayerTest`: required fields, unique player ID, future birth date, team/sport mismatch, edit audit trail, same-sport transfer, cross-sport transfer rejected, archive, search and filters, coach scoping, permission checks

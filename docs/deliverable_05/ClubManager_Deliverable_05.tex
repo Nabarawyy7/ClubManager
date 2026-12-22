@@ -50,7 +50,9 @@
 \newcommand{\chsec}[1]{\refstepcounter{chseven}%
   \subsubsection*{7.\arabic{chseven}\quad #1}%
   \addcontentsline{toc}{subsubsection}{\protect\numberline{7.\arabic{chseven}}#1}}
-\newcommand{\tcgroup}[1]{\par\needspace{8.5cm}\bigskip\noindent{\large\bfseries\color{euiteal}#1}\par\nopagebreak\medskip}
+\makeatletter
+\newcommand{\tcgroup}[1]{\par\if@nobreak\else\needspace{8.5cm}\fi\bigskip\noindent{\large\bfseries\color{euiteal}#1}\par\nopagebreak\medskip}
+\makeatother
 
 \newcommand{\pre}[1]{\def\tcpre{#1}}
 \newcommand{\data}[1]{\def\tcdata{#1}}
@@ -648,7 +650,7 @@ Testing has two parts. \textbf{System tests} check each use case through the web
 \end{testcase}
 
 \begin{testcase}{TC-33}{Open another coach's player}{UC-07 / FR-06, FR-20}{Exception}
-\pre{The demo data was reset. \code{coach@club.test} is signed in.}
+\pre{\code{coach@club.test} is signed in.}
 \data{Address \code{/players/12} (a basketball player)}
 \steps{\item Open \ui{Players} and count the rows. \item Type the address in the browser.}
 \expected{The list has only the 11 players of the coach's two teams. The address shows ``You do not have access to this player.''}
@@ -954,7 +956,7 @@ These tests check the system as a whole, not one use case.
 \end{testcase}
 
 \begin{testcase}{TC-62}{End an inactive session}{NFR-18}{Success}
-\pre{\code{SESSION\_IDLE\_MINUTES=1} is set in \code{backend/.env} and the system was restarted, to avoid waiting 30 minutes. Remove the line after the test.}
+\pre{\code{SESSION\_IDLE\_MINUTES=1} is set in \code{backend/.env} and the system was restarted, to avoid waiting 30 minutes. Set it back to 30 after the test.}
 \data{Any account}
 \steps{\item Sign in, wait two minutes and open another page.}
 \expected{The user returns to the sign-in page with ``Your session has ended. Please sign in again.''}
@@ -1092,7 +1094,7 @@ Backup and restore scripts, general error messages, code style & NFR-11, NFR-12,
 \begin{itemize}
 \item \textbf{EUI identity.} The colours come from the EUI logo: navy, blue and teal, with gold for highlights. The logo is on the sign-in page, in the header and in the browser tab.
 \item \textbf{Small screens.} The menu folds into a Menu button, and wide tables scroll inside their own box.
-\item \textbf{Backups.} One script saves the database and keeps the 7 newest copies; another restores a copy. The daily run is set up in Windows Task Scheduler.
+\item \textbf{Backups.} One script saves the database and keeps the 7 newest copies; another restores a copy. Windows Task Scheduler can run the backup every day.
 \end{itemize}
 
 \subsection{Bugs Found and Fixed}
@@ -1118,10 +1120,11 @@ Staff could open the report form by its address, although they cannot generate r
 The \code{README.md} file in the repository has the full instructions, including manual setup on other operating systems. On Windows:
 
 \begin{enumerate}
+\item Download the code from GitHub, or extract the submitted ZIP file.
 \item Install Laravel Herd (PHP and Composer), Node.js and XAMPP. PHP 8.4.1 or newer is required; the PHP inside XAMPP is too old.
 \item Start \textbf{MySQL} in the XAMPP Control Panel.
 \item Run \code{scripts\textbackslash windows\textbackslash setup.bat} once. It installs the packages, creates the database and loads the demo data.
-\item Run \code{scripts\textbackslash windows\textbackslash start.bat} to start the system.
+\item Run \code{scripts\textbackslash windows\textbackslash start.bat} to start the system. It opens \url{http://localhost:5173}.
 \end{enumerate}
 
 \subsection{Supporting Files}
@@ -1141,14 +1144,5 @@ The \code{README.md} file in the repository has the full instructions, including
 \bottomrule
 \end{tabularx}
 \end{center}
-
-\subsection{Upload Checklist}
-
-\begin{itemize}[label=$\square$]
-\item Complete project document with Chapter 7
-\item Final source code
-\item README
-\item Files needed to run the project
-\end{itemize}
 
 \end{document}

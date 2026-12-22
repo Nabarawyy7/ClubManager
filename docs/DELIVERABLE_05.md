@@ -86,5 +86,5 @@ setup, backup and restore scripts. With it, all fifteen use cases from Deliverab
 | `tests/Feature/SportTeamTest.php`, `MatchResultTest.php` | Two added tests: renaming a sport, editing an open match |
 | `tests/Feature/StaffRecordsTest.php` | UC-06 rules, account linking, delete protection, hidden contact details |
 
-The full suite has 127 tests. The Deliverable 05 report, with the manual test cases, is in
+The full suite has 127 tests. The Deliverable 05 report, with 63 system test cases and their results, is in
 [`docs/deliverable_05/`](deliverable_05).

@@ -11,6 +11,7 @@ use App\Models\Team;
 use App\Models\TrainingSession;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Demo data for the first-implementation demonstration.
@@ -19,6 +20,19 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
+    {
+        // Safe to run again: existing demo data is never added twice.
+        if (User::where('email', 'admin@club.test')->exists()) {
+            $this->command?->info('Demo data already present: nothing added.');
+
+            return;
+        }
+
+        // All or nothing, so a run that stops halfway leaves no partial data behind.
+        DB::transaction(fn () => $this->seedDemoData());
+    }
+
+    private function seedDemoData(): void
     {
         $admin = User::create([
             'name' => 'Mona Admin', 'email' => 'admin@club.test', 'password' => 'Password123',
