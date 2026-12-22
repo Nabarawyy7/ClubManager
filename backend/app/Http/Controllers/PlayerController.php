@@ -158,10 +158,14 @@ class PlayerController extends Controller
             $player->availability_updated_at = now();
             $player->updated_by = $request->user()->id;
             $player->save();
-            Audit::log($request->user(), 'availability', $player,
+            Audit::log(
+                $request->user(),
+                'availability',
+                $player,
                 "Set availability to {$player->availability_status}"
                 .($player->expected_return_date ? ", expected back {$player->expected_return_date}" : '').'.',
-                $changes);
+                $changes
+            );
         });
 
         return response()->json([
@@ -317,9 +321,13 @@ class PlayerController extends Controller
             $player->team_id = $target->id;
             $player->updated_by = $request->user()->id;
             $player->save();
-            Audit::log($request->user(), 'transferred', $player,
+            Audit::log(
+                $request->user(),
+                'transferred',
+                $player,
                 "Transferred from {$fromTeam?->label()} to {$target->label()}.",
-                ['team_id' => ['from' => $fromTeam?->id, 'to' => $target->id]]);
+                ['team_id' => ['from' => $fromTeam?->id, 'to' => $target->id]]
+            );
         });
 
         return response()->json([

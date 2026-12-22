@@ -19,7 +19,7 @@ What each deliverable added: [`docs/FIRST_IMPLEMENTATION.md`](docs/FIRST_IMPLEME
 
 | Tool | Version | Windows option |
 |---|---|---|
-| PHP | 8.2 or newer, with `pdo_mysql` and `pdo_sqlite` | [Laravel Herd](https://herd.laravel.com/windows) (includes PHP and Composer) |
+| PHP | 8.4.1 or newer (the locked packages need it; XAMPP's own PHP 8.2 is too old), with `pdo_mysql` and `pdo_sqlite` | [Laravel Herd](https://herd.laravel.com/windows) (includes PHP and Composer) |
 | Composer | 2 | included in Herd |
 | Node.js and npm | 18 or newer | [nodejs.org](https://nodejs.org) or Herd |
 | MySQL or MariaDB | MySQL 8 or MariaDB 10.6+ | [XAMPP](https://www.apachefriends.org) (only MySQL needs to run) |

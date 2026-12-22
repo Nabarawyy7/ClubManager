@@ -183,6 +183,26 @@ class MatchResultTest extends TestCase
             ->assertStatus(403);
     }
 
+    public function test_open_match_details_can_be_edited_but_not_a_completed_match(): void
+    {
+        $coach = User::factory()->coach()->create();
+        $team = Team::factory()->create();
+        $coach->teams()->attach($team->id);
+        $match = GameMatch::factory()->forTeam($team)->create(['match_date' => now()->addDays(3)->toDateString()]);
+        Sanctum::actingAs($coach);
+
+        $payload = [
+            'opponent_name' => 'New Opponent', 'match_date' => now()->addDays(4)->toDateString(),
+            'match_time' => '18:00', 'venue' => null, 'home_away' => 'away',
+        ];
+        $this->putJson("/api/matches/{$match->id}", $payload)->assertOk()->assertJsonPath('data.opponent_name', 'New Opponent');
+        $this->putJson("/api/matches/{$match->id}", ['opponent_name' => ''] + $payload)
+            ->assertStatus(422)->assertJsonValidationErrors(['opponent_name']);
+
+        $match->forceFill(['status' => 'Completed', 'team_score' => 1, 'opponent_score' => 0])->save();
+        $this->putJson("/api/matches/{$match->id}", $payload)->assertStatus(422);
+    }
+
     public function test_completed_match_cannot_be_cancelled(): void
     {
         $match = GameMatch::factory()->forTeam($this->team)->create(['status' => 'Completed', 'team_score' => 1, 'opponent_score' => 0]);

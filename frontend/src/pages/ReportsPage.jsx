@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { api } from '../api';
+import { can, useAuth } from '../auth';
 import { useLookups } from '../hooks';
 import BarChart from '../components/BarChart';
 import { Field, Notice, formatDate, formatDateTime, teamLabel } from '../components/ui';
@@ -22,6 +23,7 @@ function cell(col, value) {
 
 /** UC-13 Generate Performance Report (FR-41, FR-42): filters, then the same figures as a table and a chart. */
 export default function ReportsPage() {
+  const { user } = useAuth();
   const { sports, teams } = useLookups();
   const [filters, setFilters] = useState(EMPTY);
   const [players, setPlayers] = useState([]);
@@ -89,6 +91,8 @@ export default function ReportsPage() {
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  if (!can(user, 'viewReports')) return <Notice kind="error">Only the administrator and coaches can generate reports.</Notice>;
 
   const help = TYPES.find((t) => t.value === filters.type)?.help;
   const generalError = error && (!error.errors || Object.keys(error.errors).length === 0);

@@ -14,12 +14,12 @@ digraph Classes {
   User [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>User</b></font></td></tr>
     <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- email: string<br/>- password: string (hashed)<br/>- role: admin | coach | staff<br/>- modules: string[]<br/>- is_active: bool<br/>- failed_login_attempts: int<br/>- locked_until: DateTime</td></tr>
-    <tr><td align="left" balign="left">+ teams(): Team[]<br/>+ isAdmin(): bool<br/>+ isCoach(): bool<br/>+ isStaff(): bool<br/>+ hasModule(module): bool<br/>+ isLocked(): bool</td></tr></table>>];
+    <tr><td align="left" balign="left">+ teams(): Team[]<br/>+ staffMember(): StaffMember  (D05)<br/>+ isAdmin(): bool<br/>+ isCoach(): bool<br/>+ isStaff(): bool<br/>+ hasModule(module): bool<br/>+ isLocked(): bool</td></tr></table>>];
 
   Sport [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Sport</b></font></td></tr>
     <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- is_active: bool</td></tr>
-    <tr><td align="left" balign="left">+ teams(): Team[]<br/>+ players(): Player[]</td></tr></table>>];
+    <tr><td align="left" balign="left">+ teams(): Team[]<br/>+ players(): Player[]<br/>+ indicators(): SportIndicator[]  (D05)</td></tr></table>>];
 
   Team [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Team</b></font></td></tr>
@@ -29,12 +29,12 @@ digraph Classes {
   Player [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>Player</b></font></td></tr>
     <tr><td align="left" balign="left">- id: int<br/>- player_code: string<br/>- full_name: string<br/>- date_of_birth: Date<br/>- position: string<br/>- availability_status: string<br/>- availability_note: string  (D04)<br/>- expected_return_date: Date  (D04)<br/>- availability_updated_at: DateTime  (D04)<br/>- is_archived: bool</td></tr>
-    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ matches(): GameMatch[]<br/>+ attendances(): Attendance[]<br/>+ isAvailable(): bool</td></tr></table>>];
+    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ matches(): GameMatch[]<br/>+ attendances(): Attendance[]<br/>+ statistics(): PlayerStatistic[]  (D05)<br/>+ isAvailable(): bool</td></tr></table>>];
 
   GameMatch [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#0f6b5c"><font color="white"><i>«model»</i><br/><b>GameMatch</b></font></td></tr>
     <tr><td align="left" balign="left">- id: int<br/>- opponent_name: string<br/>- match_date: Date<br/>- match_time: Time<br/>- venue: string<br/>- home_away: home | away<br/>- status: string<br/>- team_score: int<br/>- opponent_score: int</td></tr>
-    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ participants(): Player[]<br/>+ isOpen(): bool<br/>+ hasStarted(): bool</td></tr></table>>];
+    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ team(): Team<br/>+ participants(): Player[]<br/>+ statistics(): PlayerStatistic[]  (D05)<br/>+ isOpen(): bool<br/>+ hasStarted(): bool</td></tr></table>>];
 
   TrainingSession [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#1d4673"><font color="white"><i>«model»</i><br/><b>TrainingSession</b>  (new)</font></td></tr>
@@ -56,9 +56,24 @@ digraph Classes {
     <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- address: string<br/>- phone: string<br/>- email: string<br/>- website: string<br/>- founded_year: int</td></tr>
     <tr><td align="left" balign="left">+ <u>current(): Club</u><br/>+ updatedBy(): User</td></tr></table>>];
 
+  SportIndicator [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0057c0"><font color="white"><i>«model»</i><br/><b>SportIndicator</b>  (new in D05)</font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- name: string<br/>- description: string<br/>- is_active: bool<br/>- sort_order: int</td></tr>
+    <tr><td align="left" balign="left">+ sport(): Sport<br/>+ statistics(): PlayerStatistic[]</td></tr></table>>];
+
+  PlayerStatistic [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0057c0"><font color="white"><i>«model»</i><br/><b>PlayerStatistic</b>  (new in D05)</font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- value: int</td></tr>
+    <tr><td align="left" balign="left">+ match(): GameMatch<br/>+ player(): Player<br/>+ indicator(): SportIndicator<br/>+ updatedBy(): User</td></tr></table>>];
+
+  StaffMember [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0057c0"><font color="white"><i>«model»</i><br/><b>StaffMember</b>  (new in D05)</font></td></tr>
+    <tr><td align="left" balign="left">- id: int<br/>- full_name: string<br/>- email: string<br/>- phone: string<br/>- role_title: string<br/>- specialty: string<br/>- is_active: bool</td></tr>
+    <tr><td align="left" balign="left">+ user(): User</td></tr></table>>];
+
   Access [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>Access</b></font></td></tr>
-    <tr><td align="left" balign="left">+ teamScope(user): int[] | null<br/>+ canSeeTeam(user, teamId): bool<br/>+ canManagePlayers(user): bool<br/>+ canScheduleMatch(user, teamId): bool<br/>+ canRecordResult(user, teamId): bool<br/>+ canScheduleTraining(user, teamId): bool<br/>+ canRecordAttendance(user, teamId): bool<br/>+ canUpdateAvailability(user, teamId): bool  (D04)<br/>+ deny(message): never</td></tr></table>>];
+    <tr><td align="left" balign="left">+ teamScope(user): int[] | null<br/>+ canSeeTeam(user, teamId): bool<br/>+ canManagePlayers(user): bool<br/>+ canScheduleMatch(user, teamId): bool<br/>+ canRecordResult(user, teamId): bool<br/>+ canScheduleTraining(user, teamId): bool<br/>+ canRecordAttendance(user, teamId): bool<br/>+ canUpdateAvailability(user, teamId): bool  (D04)<br/>+ canRecordStatistics(user, teamId): bool  (D05)<br/>+ canViewStatistics(user, teamId): bool  (D05)<br/>+ canManageIndicators(user): bool  (D05)<br/>+ canViewReports(user): bool  (D05)<br/>+ canManageStaff(user): bool  (D05)<br/>+ canSeeStaffContacts(user): bool  (D05)<br/>+ deny(message): never</td></tr></table>>];
 
   Audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
     <tr><td bgcolor="#7a5c00"><font color="white"><i>«utility»</i><br/><b>Audit</b></font></td></tr>
@@ -83,6 +98,12 @@ digraph Classes {
   Player -> Attendance     [taillabel="1", headlabel="0..*", label=" has"];
   User  -> AuditLog        [taillabel="1", headlabel="0..*", label=" makes"];
   User  -> Club            [taillabel="0..1", headlabel="0..*", label=" last edits"];
+  Sport -> SportIndicator  [taillabel="1", headlabel="0..*", label=" is measured by"];
+  SportIndicator -> PlayerStatistic [taillabel="1", headlabel="0..*", label=" measures"];
+  Player -> PlayerStatistic [taillabel="1", headlabel="0..*", label=" has"];
+  User -> StaffMember      [taillabel="0..1", headlabel="0..1", label=" linked to"];
+  // Composition: statistics belong to their match
+  GameMatch -> PlayerStatistic [dir=back, arrowtail=diamond, taillabel="1", headlabel="0..*", label=" records"];
   // Composition: attendance belongs to its session
   TrainingSession -> Attendance [dir=back, arrowtail=diamond, taillabel="1", headlabel="0..*", label=" records"];
 

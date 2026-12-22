@@ -1,6 +1,6 @@
 @echo off
 setlocal
-REM ClubManager first-time setup on Windows (XAMPP MySQL + PHP 8.2 or newer + Composer + Node.js).
+REM ClubManager first-time setup on Windows (XAMPP MySQL + PHP 8.4.1 or newer + Composer + Node.js).
 REM Run it once after cloning. Start MySQL in the XAMPP Control Panel first.
 set "ROOT=%~dp0..\.."
 REM Laravel Herd and XAMPP keep their tools here; add them in case Windows has not picked them up.
@@ -10,6 +10,13 @@ if exist "C:\xampp\mysql\bin" set "PATH=%PATH%;C:\xampp\mysql\bin"
 
 for %%T in (php composer npm) do (
   where %%T >nul 2>&1 || (echo %%T was not found. Install it ^(see README.md, Requirements^) and run this again. & pause & exit /b 1)
+)
+
+call php -r "exit(PHP_VERSION_ID >= 80401 ? 0 : 1);"
+if errorlevel 1 (
+  echo PHP 8.4.1 or newer is needed. XAMPP's own PHP is too old: install Laravel Herd ^(see README.md, Requirements^) and run this again.
+  pause
+  exit /b 1
 )
 
 echo [1/5] Installing the backend packages...

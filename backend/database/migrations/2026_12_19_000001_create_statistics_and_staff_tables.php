@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\Schema;
  * - UC-15 / FR-34 to FR-36 player statistics per completed match.
  * - UC-06 / FR-21, FR-22 coach and staff records.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('sport_indicators', function (Blueprint $table) {

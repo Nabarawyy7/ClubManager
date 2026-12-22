@@ -148,8 +148,12 @@ class TrainingController extends Controller
                 'created_by' => $request->user()->id,
                 'updated_by' => $request->user()->id,
             ]);
-            Audit::log($request->user(), 'created', $session,
-                "Scheduled training for {$team->label()} on {$session->session_date}.");
+            Audit::log(
+                $request->user(),
+                'created',
+                $session,
+                "Scheduled training for {$team->label()} on {$session->session_date}."
+            );
 
             return $session;
         });
@@ -217,8 +221,12 @@ class TrainingController extends Controller
 
         DB::transaction(function () use ($session, $request, $recorded) {
             $session->forceFill(['status' => 'Cancelled', 'updated_by' => $request->user()->id])->save();
-            Audit::log($request->user(), 'cancelled', $session,
-                'Cancelled training session'.($recorded ? " (attendance for {$recorded} kept)." : '.'));
+            Audit::log(
+                $request->user(),
+                'cancelled',
+                $session,
+                'Cancelled training session'.($recorded ? " (attendance for {$recorded} kept)." : '.')
+            );
         });
 
         return response()->json(['data' => $session->fresh(), 'message' => 'The training session was cancelled.']);
@@ -282,8 +290,13 @@ class TrainingController extends Controller
             if ($changes !== []) {
                 // FR-26: corrections record the user and the time.
                 $corrected = $existing->isNotEmpty();
-                Audit::log($request->user(), $corrected ? 'attendance_corrected' : 'attendance_recorded', $session,
-                    ($corrected ? 'Corrected' : 'Recorded').' attendance for '.count($changes).' player(s).', $changes);
+                Audit::log(
+                    $request->user(),
+                    $corrected ? 'attendance_corrected' : 'attendance_recorded',
+                    $session,
+                    ($corrected ? 'Corrected' : 'Recorded').' attendance for '.count($changes).' player(s).',
+                    $changes
+                );
             }
         });
 

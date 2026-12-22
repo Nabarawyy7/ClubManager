@@ -147,8 +147,12 @@ class StaffMemberController extends Controller
 
         DB::transaction(function () use ($member, $request, $active) {
             $member->update(['is_active' => $active, 'updated_by' => $request->user()->id]);
-            Audit::log($request->user(), $active ? 'reactivated' : 'deactivated', $member,
-                ($active ? 'Reactivated' : 'Deactivated')." the staff record for {$member->full_name}.");
+            Audit::log(
+                $request->user(),
+                $active ? 'reactivated' : 'deactivated',
+                $member,
+                ($active ? 'Reactivated' : 'Deactivated')." the staff record for {$member->full_name}."
+            );
         });
 
         return response()->json([

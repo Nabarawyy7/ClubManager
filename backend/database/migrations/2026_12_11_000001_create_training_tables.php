@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * UC-08 Schedule Training Session and UC-09 Record Attendance (FR-23 to FR-27).
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('training_sessions', function (Blueprint $table) {

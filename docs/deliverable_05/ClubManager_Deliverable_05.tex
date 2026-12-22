@@ -1,0 +1,1164 @@
+% ClubManager - Deliverable 05
+% Compile with pdfLaTeX (run it twice). On Overleaf, upload every file from this folder plus
+% ClubManager_Deliverables_1_2_3_combined.pdf and ClubManager_Deliverable_04.pdf.
+%
+% HOW TO FILL IN THE TEST RESULTS (Section 01, Chapter 7):
+%   \actual{}   write what really happened between the braces
+%   \status{}   write Pass or Fail between the braces
+% Then fill in the four totals below. They appear in "Test Results".
+\newcommand{\testedby}{}      % names of the testers
+\newcommand{\testdates}{}     % for example: 23 December 2026
+\newcommand{\totalpassed}{}   % number of passed tests
+\newcommand{\totalfailed}{}   % number of failed tests
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{pdfpages}
+\usepackage[hidelinks]{hyperref}
+
+% Colours of the EUI logo, also used in the application
+\definecolor{euinavy}{HTML}{13215A}
+\definecolor{euiblue}{HTML}{0057C0}
+\definecolor{euiteal}{HTML}{0C7E76}
+\definecolor{euisoft}{HTML}{EDF1F8}
+\definecolor{failred}{HTML}{B42318}
+
+\renewcommand{\thesection}{0\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\LARGE\bfseries\color{euinavy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\Large\bfseries\color{euiblue}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\large\bfseries\color{euinavy}}{\thesubsubsection}{0.8em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape ClubManager}
+\fancyhead[R]{\small\itshape Software Engineering -- Deliverable 05}
+\fancyfoot[C]{\thepage}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ui}[1]{\textbf{#1}}
+\emergencystretch=2em
+
+% ---- Chapter 7 headings are numbered 7.1, 7.2, ... ----
+\newcounter{chseven}
+\newcommand{\chsec}[1]{\refstepcounter{chseven}%
+  \subsubsection*{7.\arabic{chseven}\quad #1}%
+  \addcontentsline{toc}{subsubsection}{\protect\numberline{7.\arabic{chseven}}#1}}
+\newcommand{\tcgroup}[1]{\par\needspace{8.5cm}\bigskip\noindent{\large\bfseries\color{euiteal}#1}\par\nopagebreak\medskip}
+
+% ---- Test case table ----
+\newcommand{\pre}[1]{\def\tcpre{#1}}
+\newcommand{\data}[1]{\def\tcdata{#1}}
+\newcommand{\steps}[1]{\def\tcsteps{#1}}
+\newcommand{\expected}[1]{\def\tcexpected{#1}}
+\newcommand{\actual}[1]{\def\tcactual{#1}}
+\newcommand{\status}[1]{\def\tcstatus{#1}}
+\newcommand{\post}[1]{\def\tcpost{#1}}
+\def\tcempty{}\def\tcPass{Pass}\def\tcFail{Fail}
+\newcommand{\showactual}{\ifx\tcactual\tcempty\rule[-0.55cm]{0pt}{1cm}\else\tcactual\fi}
+\newcommand{\showstatus}{\ifx\tcstatus\tcempty $\square$ Pass\qquad $\square$ Fail\else
+  \ifx\tcstatus\tcPass\textbf{\textcolor{euiteal}{Pass}}\else
+  \ifx\tcstatus\tcFail\textbf{\textcolor{failred}{Fail}}\else\tcstatus\fi\fi\fi}
+\newcommand{\lab}[1]{\cellcolor{euisoft}\textbf{#1}}
+\newenvironment{testcase}[4]{%
+  \def\tcid{#1}\def\tctitle{#2}\def\tccovers{#3}\def\tctype{#4}%
+  \pre{}\data{}\steps{}\expected{}\actual{}\status{}\post{}\ignorespaces
+}{%
+  \par\medskip\noindent
+  \begin{minipage}{\textwidth}\phantomsection\label{\tcid}\small
+  \renewcommand{\arraystretch}{1.25}%
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.7cm-4\tabcolsep-3\arrayrulewidth}|}
+  \hline
+  \rowcolor{euinavy}\textcolor{white}{\textbf{\tcid}} & \textcolor{white}{\textbf{\tctitle}\hfill\tctype}\\ \hline
+  \lab{Covers} & \tccovers\\ \hline
+  \lab{Preconditions} & \tcpre\\ \hline
+  \lab{Test data} & \tcdata\\ \hline
+  \lab{Steps} & \begin{enumerate}[nosep,leftmargin=1.4em,before=\vspace{-0.75em},after=\vspace{-0.9em}]\tcsteps\end{enumerate}\\ \hline
+  \lab{Expected result} & \tcexpected\\ \hline
+  \lab{Actual result} & \showactual\\ \hline
+  \lab{Status} & \showstatus\\ \hline
+  \lab{Postconditions} & \tcpost\\ \hline
+  \end{tabular}
+  \end{minipage}\par\medskip
+}
+
+% ---- Earlier deliverables: looked for in this folder, then in the repository root ----
+\newcommand{\includechapters}[3]{%
+  \IfFileExists{#1}{\includepdf[pages=-,pagecommand={\thispagestyle{empty}},addtotoc={1,subsubsection,3,#2,#3}]{#1}}{%
+  \IfFileExists{../../#1}{\includepdf[pages=-,pagecommand={\thispagestyle{empty}},addtotoc={1,subsubsection,3,#2,#3}]{../../#1}}{%
+  \par\noindent\textcolor{failred}{\textbf{Missing file:}} \texttt{\detokenize{#1}} (#2). Put it in the same folder and compile again.\par}}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\Large CSE 321 -- Software Engineering\par}
+\vspace{0.3cm}
+{\large Egypt University of Informatics\par}
+\vspace{1.8cm}
+{\fontsize{30}{36}\selectfont\bfseries\color{euinavy} ClubManager\par}
+\vspace{0.4cm}
+{\Large\color{gray} Sports Club Management System\par}
+\vspace{1.5cm}
+{\color{euiblue}\rule{\textwidth}{1pt}}\par\vspace{0.4cm}
+{\Large\bfseries Deliverable 05\par}
+\vspace{0.2cm}
+{\large Software Testing and Final Submission\par}
+\vspace{0.4cm}
+{\color{euiblue}\rule{\textwidth}{1pt}}\par
+\vspace{1.8cm}
+\begin{flushleft}
+{\bfseries Team Members}
+\begin{itemize}
+\item Omar El Nabarawy -- 22-101123
+\item Habiba Ahmed -- 22-101143
+\item Sara AlDahshan -- 22-101226
+\end{itemize}
+\vspace{0.4cm}
+{\bfseries Supervised by}\\
+Dr. Walaa Mohamed\\
+Eng. Shaymaa ElKaliouby
+\end{flushleft}
+\vfill
+{Academic Year 2026--2027\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===================== SECTION 01 =====================
+\section{Full Project Documentation}
+
+\subsection{Chapters 1 to 6}
+
+The pages after this one contain the chapters submitted in Deliverables 01 to 04. The final system also changes parts of Chapters 5 and 6; those changes are in the section \emph{Updates to the Earlier Chapters} and in Section~02.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Chapter} & \textbf{Content} & \textbf{Submitted in} \\
+\midrule
+1 & Introduction: purpose, scope, technologies and audience & Deliverable 01 \\
+2 & Overall description & Deliverable 02 \\
+3 & Interfaces & Deliverable 02 \\
+4 & Functional and non-functional requirements, use cases and scenarios & Deliverable 03 \\
+5 & Architecture, entity relationship diagram and class diagram & Deliverable 04 \\
+6 & Implementation & Deliverable 04 \\
+7 & Software testing & this deliverable \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\includechapters{ClubManager_Deliverables_1_2_3_combined.pdf}{Chapters 1 to 4 (Deliverables 01 to 03)}{ch14}
+\includechapters{ClubManager_Deliverable_04.pdf}{Chapters 5 and 6 (Deliverable 04)}{ch56}
+
+\clearpage
+\subsection{Updates to the Earlier Chapters}
+
+Deliverable 05 adds three tables and three model classes. Figures~\ref{fig:erd} and~\ref{fig:class} replace the diagrams of Deliverable 04; the new parts are marked \emph{new in D05}. The architecture has not changed.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{New table} & \textbf{What it stores} \\
+\midrule
+\code{sport\_indicators} & The indicators of each sport, for example Goals for football. A name is unique within its sport. \\
+\code{player\_statistics} & One value for each match, player and indicator, with the user who recorded and last changed it. \\
+\code{staff\_members} & Coach and staff records with contact details and an optional link to one user account. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{erd.pdf}
+\caption{Entity relationship diagram of the final system.}
+\label{fig:erd}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.93\textheight,keepaspectratio]{class-diagram.pdf}
+\caption{Class diagram of the final system.}
+\label{fig:class}
+\end{figure}
+
+\clearpage
+\subsection{Chapter 7: Software Testing}
+
+\chsec{Test Approach}
+
+Testing has two parts. \textbf{Manual system tests} check each use case through the website, with successful scenarios and the exceptions that matter for it. \textbf{Automated tests} call the API directly and are described at the end of this chapter. Each manual test is linked to the use case (UC) or requirement (FR, NFR) it covers. UC-14, Validate Submitted Data, has no screen of its own, so it is tested through the forms that use it.
+
+\chsec{Test Environment and Data}
+
+\begin{itemize}
+\item \textbf{System.} The final version, running on Windows with MySQL from XAMPP. Start it with \code{scripts\textbackslash windows\textbackslash start.bat} and open \url{http://localhost:5173}.
+\item \textbf{Test data.} Run \code{scripts\textbackslash windows\textbackslash reset-demo-data.bat} once before TC-01. It deletes everything in the database and loads the demo data again. The demo dates are counted from the day of the reset, called the \emph{reset day} below, so complete all tests on that day.
+\item \textbf{Season totals.} A season is a calendar year, so run the tests before 1 January 2027. In early January the demo matches would be split over two seasons.
+\item \textbf{Order.} Run the tests in order. Some use the result of an earlier one, and the expected numbers depend on it.
+\item \textbf{Accounts.} Every demo account uses the password \code{Password123}.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Account} & \textbf{Role} \\
+\midrule
+\code{admin@club.test} & Admin (Mona Admin) \\
+\code{coach@club.test} & Coach of Football U17 and Football First Team (Karim Coach) \\
+\code{coach2@club.test} & Coach of Basketball U19 and Volleyball Senior (Yara Coach) \\
+\code{staff@club.test} & Staff with the players, teams, matches and training modules \\
+\code{reception@club.test} & Staff without modules (Laila Reception) \\
+\code{inactive@club.test} & Deactivated account \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\chsec{List of Test Cases}
+
+\small
+\begin{longtable}{l >{\raggedright\arraybackslash}p{7.2cm} >{\raggedright\arraybackslash}p{4.6cm} l}
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{Covers} & \textbf{Scenario} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{l}{\bfseries\color{euinavy}Log In and Dashboard} \\*
+\hyperref[TC-01]{TC-01} & Sign in and see the dashboard & UC-01, UC-02, FR-01, FR-40 & Success \\
+\hyperref[TC-02]{TC-02} & Sign in with a wrong password & UC-01, FR-01 & Exception \\
+\hyperref[TC-03]{TC-03} & Sign in with empty fields & UC-01, UC-14, FR-01, FR-43 & Exception \\
+\hyperref[TC-04]{TC-04} & Sign in with a deactivated account & UC-01, FR-01, FR-03 & Exception \\
+\hyperref[TC-05]{TC-05} & Lock an account after five failed attempts & UC-01, NFR-17 & Exception \\
+\hyperref[TC-06]{TC-06} & Sign out & UC-01, FR-02 & Success \\
+\hyperref[TC-07]{TC-07} & Call the API without signing in & FR-05, NFR-19 & Exception \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Manage Accounts and Roles} \\*
+\hyperref[TC-08]{TC-08} & Unlock a locked account & UC-03, FR-03, NFR-17 & Success \\
+\hyperref[TC-09]{TC-09} & Create an account with an invalid password or a used email & UC-03, UC-14, FR-03, NFR-16 & Exception \\
+\hyperref[TC-10]{TC-10} & Create a Staff account with one module & UC-03, FR-03, FR-04, FR-05 & Success \\
+\hyperref[TC-11]{TC-11} & Remove the Admin role from the only Admin & UC-03, FR-04 & Exception \\
+\hyperref[TC-12]{TC-12} & Deactivate an account & UC-03, FR-03, FR-44 & Success \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Club, Sports and Teams} \\*
+\hyperref[TC-13]{TC-13} & Edit the club information & FR-07 & Success \\
+\hyperref[TC-14]{TC-14} & Save invalid club information & UC-14, FR-07, FR-43 & Exception \\
+\hyperref[TC-15]{TC-15} & Add and rename a sport & UC-04, FR-08, FR-09 & Success \\
+\hyperref[TC-16]{TC-16} & Add a sport that already exists & UC-04, FR-08 & Exception \\
+\hyperref[TC-17]{TC-17} & Delete a sport that has teams & UC-04, FR-09, FR-44, FR-45 & Exception \\
+\hyperref[TC-18]{TC-18} & Create a team and assign a coach & UC-04, FR-11, FR-13 & Success \\
+\hyperref[TC-19]{TC-19} & Create a team with a used name & UC-04, FR-11 & Exception \\
+\hyperref[TC-20]{TC-20} & Delete a team or change its sport when it has history & UC-04, FR-12, FR-14, FR-45 & Exception \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Define Sport Indicators} \\*
+\hyperref[TC-21]{TC-21} & Add an indicator & UC-05, FR-33 & Success \\
+\hyperref[TC-22]{TC-22} & Add an indicator name that already exists & UC-05, FR-33 & Exception \\
+\hyperref[TC-23]{TC-23} & Delete a used and an unused indicator & UC-05, FR-33, FR-45 & Exception \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Manage Coaches and Staff} \\*
+\hyperref[TC-24]{TC-24} & Add a staff record & UC-06, FR-21, FR-22 & Success \\
+\hyperref[TC-25]{TC-25} & Save a staff record with missing or duplicate data & UC-06, UC-14, FR-21, FR-43 & Exception \\
+\hyperref[TC-26]{TC-26} & Delete a record linked to an active account & UC-06, FR-21, FR-45 & Exception \\
+\hyperref[TC-27]{TC-27} & View the directory without contact permission & UC-06, FR-05, FR-22 & Exception \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Register and Manage Players} \\*
+\hyperref[TC-28]{TC-28} & Register a player & UC-07, FR-16 & Success \\
+\hyperref[TC-29]{TC-29} & Register a player with invalid data & UC-07, UC-14, FR-16, FR-43 & Exception \\
+\hyperref[TC-30]{TC-30} & Transfer a player & UC-07, FR-18 & Success \\
+\hyperref[TC-31]{TC-31} & Archive a player & UC-07, FR-18, FR-44 & Success \\
+\hyperref[TC-32]{TC-32} & Search and filter players & UC-07, FR-19 & Success \\
+\hyperref[TC-33]{TC-33} & Open another coach's player & UC-07, FR-06, FR-20 & Exception \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Training and Attendance} \\*
+\hyperref[TC-34]{TC-34} & Schedule a training session & UC-08, FR-23 & Success \\
+\hyperref[TC-35]{TC-35} & Schedule an invalid or overlapping session & UC-08, UC-14, FR-23 & Exception \\
+\hyperref[TC-36]{TC-36} & Record attendance & UC-09, FR-25, FR-27 & Success \\
+\hyperref[TC-37]{TC-37} & Correct attendance & UC-09, FR-26, FR-27, NFR-21 & Success \\
+\hyperref[TC-38]{TC-38} & Record attendance for a future session & UC-09, FR-25 & Exception \\
+\hyperref[TC-39]{TC-39} & Cancel a session that has attendance & UC-08, FR-24, FR-27, FR-44 & Success \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Schedule Match} \\*
+\hyperref[TC-40]{TC-40} & Schedule and cancel a match & UC-10, FR-28, FR-29, FR-44 & Success \\
+\hyperref[TC-41]{TC-41} & Schedule an incomplete or clashing match & UC-10, UC-14, FR-28 & Exception \\
+\hyperref[TC-42]{TC-42} & Edit and postpone a match & UC-10, FR-29 & Success \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Match Result and Player Statistics} \\*
+\hyperref[TC-43]{TC-43} & Enter an invalid result & UC-11, UC-14, FR-30, FR-43 & Exception \\
+\hyperref[TC-44]{TC-44} & Enter a result for a future match & UC-11, FR-30 & Exception \\
+\hyperref[TC-45]{TC-45} & Record a result with a player who is not Available & UC-11, FR-30, FR-32, FR-38 & Success \\
+\hyperref[TC-46]{TC-46} & Record player statistics & UC-15, FR-34, FR-35, FR-36, NFR-23 & Success \\
+\hyperref[TC-47]{TC-47} & Enter an invalid statistic & UC-15, UC-14, FR-34 & Exception \\
+\hyperref[TC-48]{TC-48} & Remove a player when correcting a result & UC-11, UC-15, FR-35, FR-36, NFR-23 & Success \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Update Player Availability} \\*
+\hyperref[TC-49]{TC-49} & Set and clear an availability status & UC-12, FR-37, FR-39 & Success \\
+\hyperref[TC-50]{TC-50} & Enter a return date in the past & UC-12, UC-14, FR-37 & Exception \\
+\hyperref[TC-51]{TC-51} & See an overdue return date & UC-12, FR-39 & Success \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Generate Performance Report} \\*
+\hyperref[TC-52]{TC-52} & Generate a team report & UC-13, FR-41, FR-42 & Success \\
+\hyperref[TC-53]{TC-53} & Generate a performance report and export it & UC-13, FR-41, FR-42 & Success \\
+\hyperref[TC-54]{TC-54} & Use invalid report filters & UC-13, UC-14, FR-41 & Exception \\
+\hyperref[TC-55]{TC-55} & Generate a report with no data & UC-13, FR-41 & Exception \\
+\hyperref[TC-56]{TC-56} & Open reports without permission & UC-13, FR-05, FR-41 & Exception \\
+\multicolumn{4}{l}{\bfseries\color{euinavy}Non-functional tests} \\*
+\hyperref[TC-57]{TC-57} & Use the system on a small screen & NFR-08 & Success \\
+\hyperref[TC-58]{TC-58} & Check accessibility & NFR-09 & Success \\
+\hyperref[TC-59]{TC-59} & Measure page load time & NFR-01 & Success \\
+\hyperref[TC-60]{TC-60} & Use different browsers & NFR-24 & Success \\
+\hyperref[TC-61]{TC-61} & Handle a server error & NFR-14 & Exception \\
+\hyperref[TC-62]{TC-62} & End an inactive session & NFR-18 & Success \\
+\hyperref[TC-63]{TC-63} & Back up and restore the database & NFR-11, NFR-12 & Success \\
+\end{longtable}
+\normalsize
+
+\chsec{Test Cases}
+
+\tcgroup{Log In and Dashboard (UC-01, UC-02)}
+
+\begin{testcase}{TC-01}{Sign in and see the dashboard}{UC-01, UC-02 / FR-01, FR-40}{Success}
+\pre{The demo data was just reset. Nobody is signed in.}
+\data{\code{admin@club.test}, demo password}
+\steps{\item Open the website. \item Enter the email and password and select \ui{Sign in}.}
+\expected{The dashboard opens with ``Welcome, Mona'' and shows 4 sports, 4 teams and 18 players, two matches waiting for a result, and the upcoming matches and training.}
+\actual{}
+\status{}
+\post{The user has an active session.}
+\end{testcase}
+
+\begin{testcase}{TC-02}{Sign in with a wrong password}{UC-01 / FR-01}{Exception}
+\pre{Nobody is signed in.}
+\data{\code{coach@club.test}, password \code{Wrong12345}}
+\steps{\item Enter the email and the wrong password. \item Select \ui{Sign in}.}
+\expected{The message ``Invalid email or password.'' is shown. It does not say which of the two is wrong.}
+\actual{}
+\status{}
+\post{The user stays on the sign-in page.}
+\end{testcase}
+
+\begin{testcase}{TC-03}{Sign in with empty fields}{UC-01, UC-14 / FR-01, FR-43}{Exception}
+\pre{Nobody is signed in.}
+\data{Email and password both empty}
+\steps{\item Leave both fields empty. \item Select \ui{Sign in}.}
+\expected{``Enter your email address.'' and ``Enter your password.'' are shown next to the fields.}
+\actual{}
+\status{}
+\post{The user stays on the sign-in page.}
+\end{testcase}
+
+\begin{testcase}{TC-04}{Sign in with a deactivated account}{UC-01 / FR-01, FR-03}{Exception}
+\pre{Nobody is signed in.}
+\data{\code{inactive@club.test}, demo password (correct)}
+\steps{\item Enter the email and password. \item Select \ui{Sign in}.}
+\expected{Sign-in is refused with the same general message, ``Invalid email or password.''}
+\actual{}
+\status{}
+\post{No session is created.}
+\end{testcase}
+
+\begin{testcase}{TC-05}{Lock an account after five failed attempts}{UC-01 / NFR-17}{Exception}
+\pre{Nobody is signed in.}
+\data{\code{reception@club.test}, password \code{Wrong12345}, then the correct demo password}
+\steps{\item Try to sign in with the wrong password five times. \item Try once more with the correct password.}
+\expected{The fifth attempt shows that the account is locked and gives the minutes left (up to 15). The correct password is also refused while the account is locked.}
+\actual{}
+\status{}
+\post{The account is locked. Keep it locked for the test ``Unlock a locked account''.}
+\end{testcase}
+
+\begin{testcase}{TC-06}{Sign out}{UC-01 / FR-02}{Success}
+\pre{The Admin is signed in.}
+\data{Address \code{/players}}
+\steps{\item Select \ui{Sign out}. \item Type the address of the Players page in the browser.}
+\expected{``You have been signed out.'' is shown, and the Players page sends the user back to the sign-in page.}
+\actual{}
+\status{}
+\post{The session has ended.}
+\end{testcase}
+
+\begin{testcase}{TC-07}{Call the API without signing in}{FR-05, NFR-19}{Exception}
+\pre{Nobody is signed in.}
+\data{Address \code{http://localhost:5173/api/players}}
+\steps{\item Open the address in the browser.}
+\expected{The API answers \code{\{"message":"Unauthenticated."\}} with status 401. No player data is shown.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\tcgroup{Manage Accounts and Roles (UC-03)}
+
+\begin{testcase}{TC-08}{Unlock a locked account}{UC-03 / FR-03, NFR-17}{Success}
+\pre{The Admin is signed in. \code{reception@club.test} is locked.}
+\data{Laila Reception}
+\steps{\item Open \ui{Users}. \item Select \ui{Unlock} on Laila's row and confirm.}
+\expected{``Laila Reception's account was unlocked.'' She can sign in again.}
+\actual{}
+\status{}
+\post{The account is no longer locked.}
+\end{testcase}
+
+\begin{testcase}{TC-09}{Create an account with an invalid password or a used email}{UC-03, UC-14 / FR-03, NFR-16}{Exception}
+\pre{The Admin is signed in.}
+\data{Name Test Staff, role Staff. (a) password \code{abc}; (b) password \code{Password}; (c) a valid password with the email \code{coach@club.test}}
+\steps{\item Open \ui{Users} and select \ui{Create account}. \item Fill in the form and submit it once for each of (a), (b) and (c).}
+\expected{(a) The password must have at least 8 characters. (b) It must contain at least one number. (c) ``Another account already uses this email address.''}
+\actual{}
+\status{}
+\post{No account is created.}
+\end{testcase}
+
+\begin{testcase}{TC-10}{Create a Staff account with one module}{UC-03 / FR-03, FR-04, FR-05}{Success}
+\pre{The Admin is signed in.}
+\data{Test Staff, \code{test.staff@club.test}, a password of at least 8 letters and digits, role Staff, module Players}
+\steps{\item Create the account. \item Sign out and sign in as Test Staff.}
+\expected{``The account for Test Staff was created.'' The new user's menu shows only Dashboard, Players, Teams, Sports, Availability and Club.}
+\actual{}
+\status{}
+\post{The account is saved.}
+\end{testcase}
+
+\begin{testcase}{TC-11}{Remove the Admin role from the only Admin}{UC-03 / FR-04}{Exception}
+\pre{The Admin is signed in and is the only active Admin.}
+\data{Mona Admin, role Coach}
+\steps{\item Select \ui{Edit} on Mona's row. \item Change the role to Coach and save.}
+\expected{The change is rejected: Mona is the only active administrator, so another account must be made an Admin first.}
+\actual{}
+\status{}
+\post{Mona is still an Admin.}
+\end{testcase}
+
+\begin{testcase}{TC-12}{Deactivate an account}{UC-03 / FR-03, FR-44}{Success}
+\pre{The Admin is signed in. The Test Staff account exists.}
+\data{Test Staff}
+\steps{\item Select \ui{Deactivate} on the row and confirm. \item Try to sign in as Test Staff.}
+\expected{``Test Staff's account was deactivated. Their records are kept.'' Signing in is then refused with the general message.}
+\actual{}
+\status{}
+\post{The account is inactive and still listed.}
+\end{testcase}
+
+\tcgroup{Club, Sports and Teams (UC-04)}
+
+\begin{testcase}{TC-13}{Edit the club information}{FR-07}{Success}
+\pre{The Admin is signed in.}
+\data{Phone \code{+20 2 7654 3210}}
+\steps{\item Open \ui{Club} and select \ui{Edit}. \item Change the phone number and save.}
+\expected{``The club information was saved.'' The new number is shown.}
+\actual{}
+\status{}
+\post{The change is in the change history.}
+\end{testcase}
+
+\begin{testcase}{TC-14}{Save invalid club information}{UC-14 / FR-07, FR-43}{Exception}
+\pre{The Admin is signed in.}
+\data{Empty club name; website \code{club}}
+\steps{\item Select \ui{Edit} on the Club page. \item Enter the data and save.}
+\expected{``Enter the club name.'' and ``Enter a full web address starting with http:// or https://.'' are shown next to the fields.}
+\actual{}
+\status{}
+\post{The saved information is unchanged.}
+\end{testcase}
+
+\begin{testcase}{TC-15}{Add and rename a sport}{UC-04 / FR-08, FR-09}{Success}
+\pre{The Admin is signed in.}
+\data{Squash, then Tennis}
+\steps{\item Open \ui{Sports}, enter Squash and select \ui{Add sport}. \item Select \ui{Edit} on its row, change the name to Tennis and save.}
+\expected{``Squash was added.'' and then ``Tennis was updated.'' The list shows Tennis.}
+\actual{}
+\status{}
+\post{The sport Tennis exists.}
+\end{testcase}
+
+\begin{testcase}{TC-16}{Add a sport that already exists}{UC-04 / FR-08}{Exception}
+\pre{The Admin is signed in.}
+\data{Football}
+\steps{\item Enter Football and select \ui{Add sport}.}
+\expected{``A sport with this name already exists.''}
+\actual{}
+\status{}
+\post{No sport is added.}
+\end{testcase}
+
+\begin{testcase}{TC-17}{Delete a sport that has teams}{UC-04 / FR-09, FR-44, FR-45}{Exception}
+\pre{The Admin is signed in.}
+\data{Football}
+\steps{\item Select \ui{Delete} on the Football row and confirm. \item Read the message, then select \ui{Cancel}.}
+\expected{``Football has 2 team(s), so it can't be deleted. Deactivate it instead.'' Deactivation is offered.}
+\actual{}
+\status{}
+\post{Football is still active.}
+\end{testcase}
+
+\begin{testcase}{TC-18}{Create a team and assign a coach}{UC-04 / FR-11, FR-13}{Success}
+\pre{The Admin is signed in. The sport Tennis exists.}
+\data{Tennis U15, category Girls U15, coach Yara Coach}
+\steps{\item Open \ui{Teams}, select \ui{Create team} and save the team. \item Choose Yara Coach on its row and select \ui{Assign}. \item Remove her again with the $\times$ next to her name.}
+\expected{Three messages in turn: the team was created, ``Yara Coach now coaches Tennis U15 (Girls U15).'', and that she was removed.}
+\actual{}
+\status{}
+\post{The team exists without a coach.}
+\end{testcase}
+
+\begin{testcase}{TC-19}{Create a team with a used name}{UC-04 / FR-11}{Exception}
+\pre{The Admin is signed in.}
+\data{Sport Football, name Football U17, category Boys U17}
+\steps{\item Create a team with this data.}
+\expected{``A team with this name and category already exists in this sport.''}
+\actual{}
+\status{}
+\post{No team is created.}
+\end{testcase}
+
+\begin{testcase}{TC-20}{Delete a team or change its sport when it has history}{UC-04 / FR-12, FR-14, FR-45}{Exception}
+\pre{The Admin is signed in.}
+\data{Football U17 (Boys U17)}
+\steps{\item Select \ui{Delete} on its row, confirm, read the message and select \ui{Cancel}. \item Select \ui{Edit}, change the sport to Basketball and save.}
+\expected{Both are refused, and each message lists the 7 players, 4 matches and 4 training sessions. For the deletion, deactivation is offered instead.}
+\actual{}
+\status{}
+\post{The team is unchanged.}
+\end{testcase}
+
+\tcgroup{Define Sport Indicators (UC-05)}
+
+\begin{testcase}{TC-21}{Add an indicator}{UC-05 / FR-33}{Success}
+\pre{The Admin is signed in.}
+\data{Football, Corners, display order left empty}
+\steps{\item Open \ui{Indicators} and select \ui{Add indicator}. \item Fill in the form and save.}
+\expected{``"Corners" was added to Football.'' It is listed last among the football indicators.}
+\actual{}
+\status{}
+\post{The indicator is active.}
+\end{testcase}
+
+\begin{testcase}{TC-22}{Add an indicator name that already exists}{UC-05 / FR-33}{Exception}
+\pre{The Admin is signed in.}
+\data{Football, \code{goals} (lower case)}
+\steps{\item Add an indicator with this data.}
+\expected{``This sport already has an indicator called "goals".'' Upper and lower case count as the same name.}
+\actual{}
+\status{}
+\post{No indicator is added.}
+\end{testcase}
+
+\begin{testcase}{TC-23}{Delete a used and an unused indicator}{UC-05 / FR-33, FR-45}{Exception}
+\pre{The Admin is signed in. Corners exists and has no recorded values.}
+\data{Goals (Football), then Corners}
+\steps{\item Select \ui{Delete} on Goals, confirm, read the message and select \ui{Cancel}. \item Select \ui{Delete} on Corners and confirm.}
+\expected{Goals can't be deleted because 5 recorded statistics use it; deactivation is offered. Corners has none, so it is deleted.}
+\actual{}
+\status{}
+\post{Goals stays active. Corners is gone.}
+\end{testcase}
+
+\tcgroup{Manage Coaches and Staff (UC-06)}
+
+\begin{testcase}{TC-24}{Add a staff record}{UC-06 / FR-21, FR-22}{Success}
+\pre{The Admin is signed in.}
+\data{Ali Test, \code{ali.test@club.test}, role Fitness coach}
+\steps{\item Open \ui{Staff} and select \ui{Add record}. \item Fill in the form and save.}
+\expected{``Ali Test was added to the staff records.'' In the list, Karim Coach shows his two teams.}
+\actual{}
+\status{}
+\post{The record is active.}
+\end{testcase}
+
+\begin{testcase}{TC-25}{Save a staff record with missing or duplicate data}{UC-06, UC-14 / FR-21, FR-43}{Exception}
+\pre{The Admin is signed in.}
+\data{(a) an empty form; (b) the email \code{karim.coach@club.test}}
+\steps{\item Submit the form for (a). \item Fill in the name and role, enter the email from (b) and submit again.}
+\expected{(a) A message for the name, the email and the role. (b) ``Another staff record already uses this email.''}
+\actual{}
+\status{}
+\post{No record is added.}
+\end{testcase}
+
+\begin{testcase}{TC-26}{Delete a record linked to an active account}{UC-06 / FR-21, FR-45}{Exception}
+\pre{The Admin is signed in.}
+\data{Karim Coach}
+\steps{\item Select \ui{Delete} on his row and confirm. \item Read the message, then select \ui{Cancel}.}
+\expected{The deletion is refused because the record is linked to the active account \code{coach@club.test}. Deactivation is offered.}
+\actual{}
+\status{}
+\post{The record is unchanged.}
+\end{testcase}
+
+\begin{testcase}{TC-27}{View the directory without contact permission}{UC-06 / FR-05, FR-22}{Exception}
+\pre{\code{staff@club.test} is signed in (no staff directory module).}
+\data{None}
+\steps{\item Open \ui{Staff}.}
+\expected{Names, roles and teams are listed. There is no contact column and no button to change records, and a note explains who can see contact details.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\tcgroup{Register and Manage Players (UC-07)}
+
+\begin{testcase}{TC-28}{Register a player}{UC-07 / FR-16}{Success}
+\pre{The Admin is signed in.}
+\data{Test Player, ID FB-050, born 5 May 2010, Football, Football U17, no position}
+\steps{\item Open \ui{Players} and select \ui{Add player}. \item Fill in the form and select \ui{Register player}.}
+\expected{The profile opens with ``Test Player was registered.'' The missing position is accepted because it is optional.}
+\actual{}
+\status{}
+\post{The player is Available and in Football U17.}
+\end{testcase}
+
+\begin{testcase}{TC-29}{Register a player with invalid data}{UC-07, UC-14 / FR-16, FR-43}{Exception}
+\pre{The Admin is signed in.}
+\data{(a) an empty form; (b) the ID \code{fb-001}; (c) a new ID with a birth date in the future}
+\steps{\item Submit the form once for each of (a), (b) and (c).}
+\expected{(a) A message next to each required field. (b) ``This player ID is already used by another player.'' (c) ``The date of birth cannot be in the future.''}
+\actual{}
+\status{}
+\post{No player is registered.}
+\end{testcase}
+
+\begin{testcase}{TC-30}{Transfer a player}{UC-07 / FR-18}{Success}
+\pre{The Admin is signed in. Test Player is in Football U17.}
+\data{Football First Team}
+\steps{\item Open the profile and select \ui{Transfer}. \item Check the teams offered, choose Football First Team and confirm.}
+\expected{Only football teams are offered. ``Test Player was transferred to Football First Team (Men Senior).''}
+\actual{}
+\status{}
+\post{The transfer is in the player's change history.}
+\end{testcase}
+
+\begin{testcase}{TC-31}{Archive a player}{UC-07 / FR-18, FR-44}{Success}
+\pre{The Admin is signed in. Test Player exists.}
+\data{Test Player}
+\steps{\item Select \ui{Archive} on the profile and confirm. \item Search for Test Player on the Players page.}
+\expected{``Test Player was archived. Their history is kept.'' The default list then shows ``No players found''.}
+\actual{}
+\status{}
+\post{The player is archived, not deleted.}
+\end{testcase}
+
+\begin{testcase}{TC-32}{Search and filter players}{UC-07 / FR-19}{Success}
+\pre{The Admin is signed in.}
+\data{\code{BB-0}; then \code{zzz}}
+\steps{\item Enter each text in the search box.}
+\expected{\code{BB-0} lists the 4 basketball players. \code{zzz} shows ``No players found''.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-33}{Open another coach's player}{UC-07 / FR-06, FR-20}{Exception}
+\pre{The demo data was reset. \code{coach@club.test} is signed in.}
+\data{Address \code{/players/12} (a basketball player)}
+\steps{\item Open \ui{Players} and count the rows. \item Type the address in the browser.}
+\expected{The list has only the 11 players of the coach's two teams. The address shows ``You do not have access to this player.''}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\tcgroup{Training and Attendance (UC-08, UC-09)}
+Sign in as \code{coach@club.test} for this group.
+
+\begin{testcase}{TC-34}{Schedule a training session}{UC-08 / FR-23}{Success}
+\pre{The coach is signed in.}
+\data{Football U17, 3 days after the reset day, 16:00 to 17:30, Gym}
+\steps{\item Open \ui{Training} and select \ui{Schedule training}. \item Fill in the form and save.}
+\expected{``Training session scheduled for Football U17 (Boys U17).'' The session page opens.}
+\actual{}
+\status{}
+\post{The session is Scheduled.}
+\end{testcase}
+
+\begin{testcase}{TC-35}{Schedule an invalid or overlapping session}{UC-08, UC-14 / FR-23}{Exception}
+\pre{The coach is signed in.}
+\data{Football U17, 2 days after the reset day. (a) 17:00 to 16:00; (b) 17:00 to 18:00}
+\steps{\item Submit the form for (a), then for (b).}
+\expected{(a) ``The end time must be after the start time.'' (b) The message names the existing session from 16:00 to 17:30 at Club Main Pitch.}
+\actual{}
+\status{}
+\post{No session is added.}
+\end{testcase}
+
+\begin{testcase}{TC-36}{Record attendance}{UC-09 / FR-25, FR-27}{Success}
+\pre{The coach is signed in. The Football U17 session of the day before the reset has no attendance.}
+\data{Everyone Present, except Hamza Adel: Absent}
+\steps{\item Open the session and select \ui{Present} next to ``Mark everyone''. \item Mark Hamza Adel Absent and save. \item Open his profile.}
+\expected{``Attendance saved for 7 player(s).'' Injured and suspended players are flagged but can be marked. Hamza's attendance is 33.3\% (1 of 3 sessions).}
+\actual{}
+\status{}
+\post{The attendance is saved.}
+\end{testcase}
+
+\begin{testcase}{TC-37}{Correct attendance}{UC-09 / FR-26, FR-27, NFR-21}{Success}
+\pre{The previous test was completed.}
+\data{Hamza Adel: Late}
+\steps{\item Open the same session, mark him Late and select \ui{Save corrections}. \item Check the change history and his profile.}
+\expected{The change history shows the correction with the user and time. His attendance is 66.7\% (2 of 3 sessions).}
+\actual{}
+\status{}
+\post{The old and new status are logged.}
+\end{testcase}
+
+\begin{testcase}{TC-38}{Record attendance for a future session}{UC-09 / FR-25}{Exception}
+\pre{The coach is signed in.}
+\data{The Football U17 session 2 days after the reset day}
+\steps{\item Open the session.}
+\expected{A message says attendance cannot be recorded for a future session. There are no attendance buttons.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-39}{Cancel a session that has attendance}{UC-08 / FR-24, FR-27, FR-44}{Success}
+\pre{The attendance correction test was completed.}
+\data{The Football U17 session 7 days before the reset day}
+\steps{\item Open the session, select \ui{Cancel session} and confirm. \item Read the warning and confirm again. \item Open Hamza Adel's profile.}
+\expected{The warning says attendance is saved for 7 players. After the second confirmation the session is Cancelled and its attendance is kept but no longer counted: Hamza is at 100\% (2 of 2 sessions).}
+\actual{}
+\status{}
+\post{The session is Cancelled.}
+\end{testcase}
+
+\tcgroup{Schedule Match (UC-10)}
+Sign in as \code{coach@club.test} for this group.
+
+\begin{testcase}{TC-40}{Schedule and cancel a match}{UC-10 / FR-28, FR-29, FR-44}{Success}
+\pre{The coach is signed in.}
+\data{Football U17 vs Test FC, 9 days after the reset day, 17:00, Home, no venue}
+\steps{\item Open \ui{Matches}, select \ui{Schedule match} and save the match. \item On the match page, select \ui{Cancel match} and confirm.}
+\expected{``Match vs Test FC was scheduled.'' and then ``The match was cancelled.'' No result can be entered for it.}
+\actual{}
+\status{}
+\post{The match stays in the list as Cancelled.}
+\end{testcase}
+
+\begin{testcase}{TC-41}{Schedule an incomplete or clashing match}{UC-10, UC-14 / FR-28}{Exception}
+\pre{The coach is signed in.}
+\data{(a) an empty form; (b) Football U17, 5 days after the reset day, 18:30}
+\steps{\item Submit the form for (a), then for (b).}
+\expected{(a) A message for the sport, team, opponent, date and time. (b) The message says the team already has a match vs Pyramids U17 at that date and time.}
+\actual{}
+\status{}
+\post{No match is added.}
+\end{testcase}
+
+\begin{testcase}{TC-42}{Edit and postpone a match}{UC-10 / FR-29}{Success}
+\pre{The coach is signed in.}
+\data{Football U17 vs Pyramids U17; venue Stadium B; new date 12 days after the reset day, 18:00}
+\steps{\item Open the match, select \ui{Edit}, change the venue and save. \item Select \ui{Postpone}, leave the fields empty and submit. \item Enter the new date and time and submit.}
+\expected{``Match details were updated.'' The empty form is refused with ``Postponing a match requires a new date.'' With the date, the match becomes Postponed.}
+\actual{}
+\status{}
+\post{The match has the new venue, date and time.}
+\end{testcase}
+
+\tcgroup{Match Result and Player Statistics (UC-11, UC-15)}
+Sign in as \code{coach@club.test} and run this group in order.
+
+\begin{testcase}{TC-43}{Enter an invalid result}{UC-11, UC-14 / FR-30, FR-43}{Exception}
+\pre{The coach is signed in. Football U17 vs Al Ahly U17 has no result.}
+\data{(a) empty scores; (b) scores $-1$ and 1}
+\steps{\item Open the match and select \ui{Save result} for (a), then for (b).}
+\expected{(a) A message for each score. (b) ``Scores must be whole numbers (0 or more).''}
+\actual{}
+\status{}
+\post{The match has no result.}
+\end{testcase}
+
+\begin{testcase}{TC-44}{Enter a result for a future match}{UC-11 / FR-30}{Exception}
+\pre{The coach is signed in.}
+\data{Football U17 vs Pyramids U17}
+\steps{\item Open the match.}
+\expected{``Results can only be entered on or after the match date'' is shown and there is no result form.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-45}{Record a result with a player who is not Available}{UC-11 / FR-30, FR-32, FR-38}{Success}
+\pre{The coach is signed in. Mohamed Tarek is Injured.}
+\data{Football U17 vs Al Ahly U17: 2 -- 1. Players: Ali Samir, Hamza Adel, Mohamed Tarek}
+\steps{\item Enter the scores, tick the three players and select \ui{Save result}. \item Read the warning and select \ui{Include them and save}.}
+\expected{The warning names Mohamed Tarek as Injured. After confirming, the match is Completed, he is marked ``played while not Available'', and \ui{Record statistics} is offered.}
+\actual{}
+\status{}
+\post{The result and players are saved together.}
+\end{testcase}
+
+\begin{testcase}{TC-46}{Record player statistics}{UC-15 / FR-34, FR-35, FR-36, NFR-23}{Success}
+\pre{The previous test was completed.}
+\data{Hamza Adel: 2 goals. Ali Samir: 1 assist}
+\steps{\item Select \ui{Record statistics}, enter the values and save. \item Open Hamza Adel's profile. \item Open \ui{Teams} and \ui{Season statistics} for Football U17.}
+\expected{The form shows only football indicators and the three players. ``Statistics saved: 2 value(s) changed.'' Hamza's season total is 5 goals; the team totals are 7 goals and 6 assists, equal to the sum of the rows.}
+\actual{}
+\status{}
+\post{The values and season totals are saved.}
+\end{testcase}
+
+\begin{testcase}{TC-47}{Enter an invalid statistic}{UC-15, UC-14 / FR-34}{Exception}
+\pre{The statistics form of the same match is open.}
+\data{\code{-}, \code{a}, \code{.}}
+\steps{\item Type each character in a cell.}
+\expected{The cell accepts digits only, so negative numbers, letters and decimals cannot be entered.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-48}{Remove a player when correcting a result}{UC-11, UC-15 / FR-35, FR-36, NFR-23}{Success}
+\pre{The statistics test was completed.}
+\data{Untick Hamza Adel}
+\steps{\item Open the match and select \ui{Correct result}. \item Untick him, save and confirm the warning. \item Open his profile.}
+\expected{The message says the result was updated and 1 statistic was removed. His season total goes back to 3 goals.}
+\actual{}
+\status{}
+\post{The change is in the change history.}
+\end{testcase}
+
+\tcgroup{Update Player Availability (UC-12)}
+
+\begin{testcase}{TC-49}{Set and clear an availability status}{UC-12 / FR-37, FR-39}{Success}
+\pre{\code{coach@club.test} is signed in.}
+\data{Youssef Hassan: Injured, note Knee pain, return in 7 days}
+\steps{\item Open his profile, select \ui{Update}, enter the data and save. \item Open \ui{Availability}. \item Set him back to Available.}
+\expected{``Youssef Hassan is now Injured.'' He appears in the list with the note and date. After the last step he leaves the list.}
+\actual{}
+\status{}
+\post{He is Available, without a note or date.}
+\end{testcase}
+
+\begin{testcase}{TC-50}{Enter a return date in the past}{UC-12, UC-14 / FR-37}{Exception}
+\pre{\code{coach@club.test} is signed in.}
+\data{Mohamed Tarek, expected return: yesterday}
+\steps{\item Select \ui{Update} on his profile, enter the date and save.}
+\expected{``The expected return date cannot be before today.''}
+\actual{}
+\status{}
+\post{His status and date are unchanged.}
+\end{testcase}
+
+\begin{testcase}{TC-51}{See an overdue return date}{UC-12 / FR-39}{Success}
+\pre{The Admin is signed in.}
+\data{Farida Sherif (Basketball U19)}
+\steps{\item Open \ui{Availability}.}
+\expected{Three players are listed: one Injured, one Suspended and one Unavailable. Farida's expected date has passed and is marked Review.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\tcgroup{Generate Performance Report (UC-13)}
+
+\begin{testcase}{TC-52}{Generate a team report}{UC-13 / FR-41, FR-42}{Success}
+\pre{The Admin is signed in. The training and match result tests were completed.}
+\data{Report Teams, no filters}
+\steps{\item Open \ui{Reports}, choose Teams and select \ui{Generate report}. \item Compare the chart with the table, and change \ui{Show}.}
+\expected{Football U17 shows 3 played, 2 won, 1 drawn, 7 scored, 5 conceded and 85.7\% attendance. The chart always shows the same numbers as the chosen column.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-53}{Generate a performance report and export it}{UC-13 / FR-41, FR-42}{Success}
+\pre{The Admin is signed in.}
+\data{Report Performance, sport Basketball}
+\steps{\item Generate the report. \item Select \ui{Download CSV} and open the file.}
+\expected{Three players are listed with 64 points, 20 rebounds and 12 assists in total. The CSV file has the same rows as the table.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-54}{Use invalid report filters}{UC-13, UC-14 / FR-41}{Exception}
+\pre{The Admin is signed in.}
+\data{(a) Performance without a sport or team; (b) Matches with an end date before the start date}
+\steps{\item Generate the report for (a), then for (b).}
+\expected{(a) ``Choose a sport or a team\ldots'' (b) ``The end date must be on or after the start date.''}
+\actual{}
+\status{}
+\post{No report is shown.}
+\end{testcase}
+
+\begin{testcase}{TC-55}{Generate a report with no data}{UC-13 / FR-41}{Exception}
+\pre{The Admin is signed in.}
+\data{Report Matches, 1 January 2020 to 31 December 2020}
+\steps{\item Generate the report.}
+\expected{``No data matches these filters.'' is shown instead of an error or an empty table.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-56}{Open reports without permission}{UC-13 / FR-05, FR-41}{Exception}
+\pre{\code{staff@club.test} is signed in.}
+\data{Address \code{/reports}}
+\steps{\item Check the menu. \item Type the address in the browser.}
+\expected{There is no Reports menu. The address shows ``Only the administrator and coaches can generate reports.''}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\tcgroup{Non-functional tests}
+These tests check the system as a whole, not one use case.
+
+\begin{testcase}{TC-57}{Use the system on a small screen}{NFR-08}{Success}
+\pre{The Admin is signed in.}
+\data{Width 360 px in the browser's device mode}
+\steps{\item Open every page in the menu.}
+\expected{The menu folds into a \ui{Menu} button. No page scrolls sideways; wide tables scroll inside their own box.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-58}{Check accessibility}{NFR-09}{Success}
+\pre{The Admin is signed in. The browser is Chrome or Edge.}
+\data{Lighthouse in the developer tools; keyboard only}
+\steps{\item Run a Lighthouse accessibility check on the dashboard, a list and a form. \item Sign in and register attendance with Tab, Enter and Space only.}
+\expected{Each page scores 90 or more. Every step works with the keyboard and the focused element is always visible.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-59}{Measure page load time}{NFR-01}{Success}
+\pre{The Admin is signed in.}
+\data{Lighthouse or the Network tab; connection limited to 10~Mbps}
+\steps{\item Load Players, Matches and the player form several times and note the times.}
+\expected{At least 95\% of the loads finish within 3 seconds.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-60}{Use different browsers}{NFR-24}{Success}
+\pre{The system is running.}
+\data{Current versions of Chrome, Edge and Firefox (and Safari if available)}
+\steps{\item In each browser: sign in, record attendance and generate a report.}
+\expected{All three tasks work and look the same in each browser.}
+\actual{}
+\status{}
+\post{No data is changed.}
+\end{testcase}
+
+\begin{testcase}{TC-61}{Handle a server error}{NFR-14}{Exception}
+\pre{The Admin is signed in.}
+\data{MySQL stopped in the XAMPP Control Panel}
+\steps{\item Stop MySQL and open \ui{Players}. \item Start MySQL again and reload the page.}
+\expected{``Something went wrong on the server. Please try again.'' No technical details are shown. After MySQL starts, the page works again.}
+\actual{}
+\status{}
+\post{No data is lost.}
+\end{testcase}
+
+\begin{testcase}{TC-62}{End an inactive session}{NFR-18}{Success}
+\pre{\code{SESSION\_IDLE\_MINUTES=1} is set in \code{backend/.env} and the system was restarted, to avoid waiting 30 minutes. Remove the line after the test.}
+\data{Any account}
+\steps{\item Sign in, wait two minutes and open another page.}
+\expected{The user returns to the sign-in page with ``Your session has ended. Please sign in again.''}
+\actual{}
+\status{}
+\post{The session has ended.}
+\end{testcase}
+
+\begin{testcase}{TC-63}{Back up and restore the database}{NFR-11, NFR-12}{Success}
+\pre{MySQL is running.}
+\data{\code{backup-database.bat} and \code{restore-database.bat} in \code{scripts/windows}}
+\steps{\item Run the backup script. \item Add a sport in the system. \item Run the restore script with the new backup file and confirm. \item Reload the Sports page.}
+\expected{A dated file appears in \code{backups}. After the restore, the sport added after the backup is gone and everything else is there.}
+\actual{}
+\status{}
+\post{The database matches the backup.}
+\end{testcase}
+
+\chsec{Automated Tests}
+
+The backend has 127 automated tests with 598 checks, and all of them pass. They use a separate in-memory database, so the MySQL data is not touched. Run them with \code{php artisan test} in the \code{backend} folder.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Test file} & \textbf{Covers} & \textbf{Tests} \\
+\midrule
+\code{AuthTest} & UC-01, NFR-17, NFR-18 & 10 \\
+\code{AvailabilityTest} & UC-12 & 12 \\
+\code{ClubTeamEditTest} & FR-07, FR-12, FR-14 & 8 \\
+\code{MatchResultTest} & UC-10, UC-11 & 16 \\
+\code{PlayerTest} & UC-07 & 12 \\
+\code{ReportTest} & UC-13 & 6 \\
+\code{SportTeamTest} & UC-02, UC-04 & 10 \\
+\code{StaffRecordsTest} & UC-06 & 6 \\
+\code{StatisticsTest} & UC-05, UC-15 & 14 \\
+\code{TrainingAttendanceTest} & UC-08, UC-09 & 18 \\
+\code{UserManagementTest} & UC-03 & 15 \\
+\midrule
+\textbf{Total} & & \textbf{127} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The code style checks also pass: Laravel Pint with the PSR-12 rules for the backend, and ESLint with no errors for the frontend (NFR-26).
+
+\chsec{Requirements Not Verified}
+
+These targets need a deployed server or tools that were not part of this project, so no result is claimed for them.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Requirement} & \textbf{What is needed to verify it} \\
+\midrule
+NFR-02, NFR-25 & A load test with 50 users at the same time and five years of data, on a production web server \\
+NFR-03 & A timed report over 10,000 records \\
+NFR-04 & A timed save of attendance for 30 players; the demo teams have at most 7 \\
+NFR-05 & A usability test with at least five new coaches \\
+NFR-10, NFR-15 & A public deployment with uptime monitoring and HTTPS; the system runs on a local computer \\
+NFR-20 & A security scan with OWASP ZAP \\
+NFR-27 & A code coverage report; the tests exist, but the percentage was not measured \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\chsec{Test Results}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|>{\columncolor{euisoft}\bfseries}p{4.5cm}|p{8cm}|}
+\hline
+Tested by & \testedby \\ \hline
+Test date & \testdates \\ \hline
+Test cases & 63 \\ \hline
+Passed & \totalpassed \\ \hline
+Failed & \totalfailed \\ \hline
+\end{tabular}
+\end{center}
+
+% If a test fails, describe the problem and the fix here.
+
+% ===================== SECTION 02 =====================
+\clearpage
+\section{Final Source Code}
+
+The final source code is on the \code{main} branch of \url{https://github.com/Nabarawyy7/ClubManager}. With this version, every use case from Deliverable 03 has been implemented.
+
+\subsection{Features Added since Deliverable 04}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{X l}
+\toprule
+\textbf{Feature} & \textbf{Requirements} \\
+\midrule
+UC-05 Define Sport Indicators & FR-33, FR-45 \\
+UC-15 Record Player Statistics and season totals & FR-34 to FR-36, NFR-23 \\
+UC-13 Generate Performance Report & FR-41, FR-42 \\
+UC-06 Manage Coaches and Staff & FR-21, FR-22 \\
+Renaming a sport and editing a match from the website & FR-09, FR-29 \\
+EUI colours, logo and small-screen layout & NFR-08, NFR-09 \\
+Backup and restore scripts, general error messages, code style & NFR-11, NFR-12, NFR-14, NFR-26 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Define Sport Indicators (UC-05)}
+\begin{itemize}
+\item The Admin defines which statistics each sport records, for example Goals and Assists for football or Points and Rebounds for basketball. Each indicator has a name, an optional description and a display order.
+\item Names are unique within a sport, ignoring upper and lower case. An indicator that is already used can only be deactivated: it leaves new forms, and its recorded values stay.
+\end{itemize}
+
+\subsubsection{Record Player Statistics (UC-15)}
+\begin{itemize}
+\item After a match result is saved, the coach or permitted staff can open a form with one row for each participating player and one column for each indicator of that sport.
+\item Values are whole numbers from 0 to 9999. All values of a form are saved together or not at all (NFR-13), and each change is logged with the old and new value (NFR-21).
+\item Season totals appear on the player profile and on a season page for each team. A season is a calendar year. Totals are always calculated from the saved match values.
+\item If a corrected result removes a player from the match, the player's statistics for that match are removed too.
+\end{itemize}
+
+\subsubsection{Generate Performance Report (UC-13)}
+\begin{itemize}
+\item Five reports: players, teams, attendance, matches and performance, filtered by sport, team, player and date range.
+\item Each report shows a table and a bar chart built from the same rows, and can be downloaded as CSV or printed.
+\item The Admin can report on the whole club; coaches only on their own teams. Filters that do not fit together are refused with a message, and a report without data says so.
+\end{itemize}
+
+\subsubsection{Manage Coaches and Staff (UC-06)}
+\begin{itemize}
+\item The Admin adds, edits, deactivates and reactivates records with a name, email, phone, role and specialty, and can link a record to one Coach or Staff account. A record linked to an active account cannot be deleted.
+\item The directory shows the teams of each linked coach. Email and phone are visible only to the Admin and to staff with the new staff directory module.
+\end{itemize}
+
+\subsubsection{Design and Non-functional Changes}
+\begin{itemize}
+\item \textbf{EUI identity.} The colours come from the EUI logo: navy, blue and teal, with gold for highlights. The logo is on the sign-in page, in the header and in the browser tab.
+\item \textbf{Small screens.} The menu folds into a Menu button, and wide tables scroll inside their own box.
+\item \textbf{Backups.} One script saves the database and keeps the 7 newest copies; another restores a copy. The daily run is set up in Windows Task Scheduler.
+\end{itemize}
+
+\subsection{Bugs Found and Fixed}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{X X}
+\toprule
+\textbf{Problem} & \textbf{Fix} \\
+\midrule
+Adding an indicator with an empty display order caused a server error. & An empty order now places the indicator at the end. \\
+Five pages scrolled sideways on a 360~px screen. & Hidden table headings no longer widen the page. \\
+Some ``Recent updates'' links on the dashboard opened a player page that does not exist. & Each link opens the page of its own record. \\
+Staff could open the report form by its address, although they cannot generate reports. & The page now explains who can use reports. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Set Up and Run the Project}
+
+The \code{README.md} file in the repository has the full instructions, including manual setup on other operating systems. On Windows:
+
+\begin{enumerate}
+\item Install Laravel Herd (PHP and Composer), Node.js and XAMPP. PHP 8.4.1 or newer is required; the PHP inside XAMPP is too old.
+\item Start \textbf{MySQL} in the XAMPP Control Panel.
+\item Run \code{scripts\textbackslash windows\textbackslash setup.bat} once. It installs the packages, creates the database and loads the demo data.
+\item Run \code{scripts\textbackslash windows\textbackslash start.bat} to start the system.
+\end{enumerate}
+
+\subsection{Supporting Files}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Location} & \textbf{Content} \\
+\midrule
+\code{backend/database/migrations} & Scripts that create the database tables \\
+\code{backend/database/seeders} & Sample data \\
+\code{backend/.env.example} & Example settings, including the database connection \\
+\code{scripts/windows} & Setup, start, backup, restore and demo reset scripts \\
+\code{backend/tests} & Automated tests \\
+\code{docs} & Notes for each deliverable, diagrams and this document \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Upload Checklist}
+
+\begin{itemize}[label=$\square$]
+\item Complete project document with Chapter 7, including the actual results
+\item Final source code
+\item README
+\item Files needed to run the project
+\end{itemize}
+
+\end{document}

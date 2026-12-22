@@ -60,11 +60,11 @@ class IndicatorController extends Controller
         }
         $this->ensureUnique((int) $sport->id, $data['name']);
 
+        // An empty display order (sent as null by the form) means "add at the end".
+        $data['sort_order'] ??= min(999, (int) SportIndicator::where('sport_id', $sport->id)->max('sort_order') + 1);
+
         $indicator = DB::transaction(function () use ($data, $request, $sport) {
-            $indicator = SportIndicator::create($data + [
-                'sort_order' => $data['sort_order'] ?? ((int) SportIndicator::where('sport_id', $sport->id)->max('sort_order') + 1),
-                'is_active' => true,
-            ]);
+            $indicator = SportIndicator::create($data + ['is_active' => true]);
             Audit::log($request->user(), 'created', $indicator, "Added indicator \"{$indicator->name}\" to {$sport->name}.");
 
             return $indicator;

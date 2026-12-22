@@ -23,6 +23,8 @@ export default function MatchDetailPage() {
   const [postpone, setPostpone] = useState({ match_date: '', match_time: '' });
   const [postponeError, setPostponeError] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [edit, setEdit] = useState(null); // FR-29 edit form values while open
+  const [editError, setEditError] = useState(null);
 
   const load = useCallback(() => {
     api(`/matches/${id}`)
@@ -79,6 +81,28 @@ export default function MatchDetailPage() {
     }
   }
 
+  function openEdit() {
+    setPostponeOpen(false);
+    setEditError(null);
+    setEdit(edit ? null : {
+      opponent_name: m.opponent_name, match_date: m.match_date, match_time: formatTime(m.match_time),
+      venue: m.venue || '', home_away: m.home_away,
+    });
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    setEditError(null);
+    try {
+      const res = await api(`/matches/${id}`, { method: 'PUT', body: { ...edit, venue: edit.venue || null } });
+      setEdit(null);
+      setFlash({ kind: 'success', text: res.message });
+      load();
+    } catch (err) {
+      setEditError(err);
+    }
+  }
+
   async function doPostpone(e) {
     e.preventDefault();
     setPostponeError(null);
@@ -117,11 +141,43 @@ export default function MatchDetailPage() {
         </h1>
         {permissions.can_schedule && open && (
           <div className="actions">
-            <button className="btn ghost" onClick={() => setPostponeOpen((o) => !o)}>Postpone</button>
+            <button className="btn ghost" onClick={openEdit}>Edit</button>
+            <button className="btn ghost" onClick={() => { setEdit(null); setPostponeOpen((o) => !o); }}>Postpone</button>
             <button className="btn danger" onClick={() => setConfirmCancel(true)}>Cancel match</button>
           </div>
         )}
       </div>
+
+      {edit && (
+        <form className="card form" onSubmit={saveEdit} noValidate>
+          <h2>Edit match details</h2>
+          {editError && Object.keys(editError.errors || {}).length === 0 && <Notice kind="error">{editError.message}</Notice>}
+          <div className="form-grid">
+            <Field label="Opponent" name="opponent_name" error={editError} required>
+              <input id="opponent_name" value={edit.opponent_name} maxLength={150} onChange={(e) => setEdit({ ...edit, opponent_name: e.target.value })} />
+            </Field>
+            <Field label="Date" name="match_date" error={editError} required>
+              <input id="match_date" type="date" value={edit.match_date} onChange={(e) => setEdit({ ...edit, match_date: e.target.value })} />
+            </Field>
+            <Field label="Time" name="match_time" error={editError} required>
+              <input id="match_time" type="time" value={edit.match_time} onChange={(e) => setEdit({ ...edit, match_time: e.target.value })} />
+            </Field>
+            <Field label="Venue" name="venue" error={editError} hint="Optional">
+              <input id="venue" value={edit.venue} maxLength={150} onChange={(e) => setEdit({ ...edit, venue: e.target.value })} />
+            </Field>
+            <Field label="Home or away" name="home_away" error={editError} required>
+              <select id="home_away" value={edit.home_away} onChange={(e) => setEdit({ ...edit, home_away: e.target.value })}>
+                <option value="home">Home</option>
+                <option value="away">Away</option>
+              </select>
+            </Field>
+          </div>
+          <div className="actions">
+            <button type="button" className="btn ghost" onClick={() => setEdit(null)}>Close</button>
+            <button className="btn primary" type="submit">Save changes</button>
+          </div>
+        </form>
+      )}
 
       {postponeOpen && (
         <form className="card inline-form" onSubmit={doPostpone} noValidate>

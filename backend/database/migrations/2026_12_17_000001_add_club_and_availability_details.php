@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Schema;
  * - FR-07 club general information (one row for the club).
  * - UC-12 / FR-37 availability details on each player.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('clubs', function (Blueprint $table) {

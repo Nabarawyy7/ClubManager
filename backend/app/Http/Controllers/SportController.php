@@ -59,10 +59,14 @@ class SportController extends Controller
     {
         $this->adminOnly($request);
 
+        if (is_string($request->input('name'))) {
+            $request->merge(['name' => trim($request->input('name'))]);
+        }
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('sports', 'name')->ignore($sport->id)],
             'is_active' => ['sometimes', 'boolean'],
         ], [
+            'name.required' => 'Enter the sport name.',
             'name.unique' => 'A sport with this name already exists.',
         ]);
 

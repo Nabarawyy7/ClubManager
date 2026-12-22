@@ -212,7 +212,7 @@ class UserController extends Controller
             'password.required' => 'Enter an initial password.',
             'role.required' => 'Choose a role.',
             'role.in' => 'The role must be Admin, Coach or Staff.',
-            'modules.*.in' => 'Unknown module. Choose from players, teams, matches and training.',
+            'modules.*.in' => 'Unknown module. Choose from players, teams, matches, training and staff.',
         ]);
 
         // FR-04: modules only apply to Staff; Admin and Coach access comes from the role.

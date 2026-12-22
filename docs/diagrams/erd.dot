@@ -133,6 +133,39 @@ digraph ERD {
     <tr><td></td><td align="left">created_at</td></tr>
   </table>>];
 
+  sport_indicators [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0057c0" colspan="2"><font color="white"><b>sport_indicators</b>  (new in D05)</font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">sport_id</td></tr>
+    <tr><td></td><td align="left">name</td></tr>
+    <tr><td></td><td align="left">description</td></tr>
+    <tr><td></td><td align="left">is_active</td></tr>
+    <tr><td></td><td align="left">sort_order</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">UK (sport_id, name)</font></td></tr>
+  </table>>];
+
+  player_statistics [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0057c0" colspan="2"><font color="white"><b>player_statistics</b>  (new in D05)</font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td align="left">FK</td><td align="left">match_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">player_id</td></tr>
+    <tr><td align="left">FK</td><td align="left">sport_indicator_id</td></tr>
+    <tr><td></td><td align="left">value (0 to 9999)</td></tr>
+    <tr><td align="left">FK</td><td align="left">recorded_by, updated_by → users</td></tr>
+    <tr><td colspan="2" align="left"><font point-size="9">UK (match_id, player_id, sport_indicator_id)</font></td></tr>
+  </table>>];
+
+  staff_members [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#0057c0" colspan="2"><font color="white"><b>staff_members</b>  (new in D05)</font></td></tr>
+    <tr><td align="left">PK</td><td align="left">id</td></tr>
+    <tr><td></td><td align="left">full_name</td></tr>
+    <tr><td></td><td align="left">email, phone</td></tr>
+    <tr><td></td><td align="left">role_title, specialty</td></tr>
+    <tr><td align="left">FK, UK</td><td align="left">user_id → users (optional)</td></tr>
+    <tr><td></td><td align="left">is_active</td></tr>
+    <tr><td align="left">FK</td><td align="left">created_by, updated_by → users</td></tr>
+  </table>>];
+
   sports -> teams              [label="has"];
   sports -> players            [label="registers", style=dashed];
   sports -> matches            [label="plays", style=dashed];
@@ -148,6 +181,11 @@ digraph ERD {
   users  -> audit_logs         [label="makes changes"];
   users  -> tokens             [label="signs in with"];
   users  -> clubs              [label="last edits", style=dashed];
+  sports -> sport_indicators   [label="is measured by"];
+  sport_indicators -> player_statistics [label="measured in"];
+  matches -> player_statistics [label="has"];
+  players -> player_statistics [label="has"];
+  users  -> staff_members      [label="linked to", style=dashed, arrowtail=teeodot, arrowhead=teeodot];
 
   {rank=same; users; sports}
 }

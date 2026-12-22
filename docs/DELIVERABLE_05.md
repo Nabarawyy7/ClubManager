@@ -12,6 +12,8 @@ setup, backup and restore scripts. With it, all fifteen use cases from Deliverab
 | EUI colour palette and logo | NFR-09 (contrast), NFR-08 (responsive menu) |
 | Backup and restore scripts | NFR-11, NFR-12 |
 | Generic server errors by default | NFR-14 |
+| Rename a sport and edit an open match from the website | FR-09, FR-29 |
+| PSR-12 code style (`backend/pint.json`) and fixed line endings (`.gitattributes`) | NFR-26 |
 
 ## UC-05 Define Sport Indicators
 
@@ -68,6 +70,9 @@ setup, backup and restore scripts. With it, all fifteen use cases from Deliverab
 
 | Bug | Fix |
 |---|---|
+| Adding an indicator with an empty display order caused a server error | An empty order adds the indicator at the end |
+| Teams, Availability, Indicators, Staff and Users scrolled sideways at 360 px | Hidden column headings stay inside the scrolling table |
+| Staff could open the report form by its address | The page explains who can generate reports |
 | "Recent updates" entries for sports, teams and other non-player records linked to a player page that doesn't exist | Each record type now links to its own page |
 
 ## New tests
@@ -76,4 +81,8 @@ setup, backup and restore scripts. With it, all fifteen use cases from Deliverab
 |---|---|
 | `tests/Feature/StatisticsTest.php` | UC-05 and UC-15 rules, season totals, result correction |
 | `tests/Feature/ReportTest.php` | UC-13 report types, figures, filters, invalid combinations, empty result, permissions |
+| `tests/Feature/SportTeamTest.php`, `MatchResultTest.php` | Two added tests: renaming a sport, editing an open match |
 | `tests/Feature/StaffRecordsTest.php` | UC-06 rules, account linking, delete protection, hidden contact details |
+
+The full suite has 127 tests. The Deliverable 05 report, with the manual test cases, is in
+[`docs/deliverable_05/`](deliverable_05).

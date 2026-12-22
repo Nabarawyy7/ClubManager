@@ -222,3 +222,6 @@ fieldset.field .check { display: inline-flex; align-items: center; gap: .35rem; 
   .who { order: 4; flex-basis: 100%; justify-content: space-between; }
   .topbar nav:not(.open) ~ .who { display: none; }
 }
+.rename-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+/* Keeps the visually hidden column headings inside the scrolling table (NFR-08). */
+.table-wrap { position: relative; }

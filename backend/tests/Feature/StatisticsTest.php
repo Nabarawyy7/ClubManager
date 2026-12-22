@@ -83,6 +83,16 @@ class StatisticsTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors(['sport_id']);
     }
 
+    public function test_empty_display_order_adds_the_indicator_at_the_end(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        // The form sends null when "Display order" is left empty.
+        $this->postJson('/api/indicators', [
+            'sport_id' => $this->team->sport_id, 'name' => 'Shots', 'description' => null, 'sort_order' => null,
+        ])->assertCreated()->assertJsonPath('data.sort_order', 3);
+    }
+
     public function test_only_admin_manages_indicators(): void
     {
         Sanctum::actingAs($this->coach);

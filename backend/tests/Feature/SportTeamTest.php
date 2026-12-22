@@ -23,6 +23,17 @@ class SportTeamTest extends TestCase
         $this->postJson('/api/sports', ['name' => 'Football'])->assertStatus(422)->assertJsonValidationErrors(['name']);
     }
 
+    public function test_admin_renames_a_sport_and_the_name_stays_unique(): void
+    {
+        $sport = Sport::factory()->create(['name' => 'Squash']);
+        Sport::factory()->create(['name' => 'Tennis']);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->putJson("/api/sports/{$sport->id}", ['name' => ' Padel '])->assertOk()->assertJsonPath('data.name', 'Padel');
+        $this->putJson("/api/sports/{$sport->id}", ['name' => 'Tennis'])->assertStatus(422)->assertJsonValidationErrors(['name']);
+        $this->putJson("/api/sports/{$sport->id}", ['name' => ''])->assertStatus(422)->assertJsonValidationErrors(['name']);
+    }
+
     public function test_only_admin_manages_sports(): void
     {
         Sanctum::actingAs(User::factory()->staff()->create());
