@@ -158,8 +158,47 @@ The pages after this one contain the chapters submitted in Deliverables 01 to 04
 
 \includechapters{ClubManager_Deliverables_1_2_3_combined.pdf}{Chapters 1 to 4 (Deliverables 01 to 03)}{ch14}
 \includechapters{ClubManager_Deliverable_04.pdf}{Chapters 5 and 6 (Deliverable 04)}{ch56}
-% Optional: put the retrospective summary of Deliverable 04 in this folder with this name to include it.
-\IfFileExists{Scrum_Retrospective.pdf}{\includechapters{Scrum_Retrospective.pdf}{Scrum Retrospective (Deliverable 04)}{retro}}{}
+
+\clearpage
+\subsection{Scrum Retrospective (Deliverable 04)}
+
+\noindent\textbf{Team:} Omar El Nabarawy, Habiba Ahmed, Sara AlDahshan\\
+\textbf{Scrum Master:} Sara AlDahshan
+
+\subsubsection*{What went well}
+\begin{itemize}
+\item We delivered every feature we planned: training sessions and attendance, user accounts and roles, player availability, club information and team editing. We also fixed the bug with teams that had training sessions.
+\item The work was split clearly, so each member owned specific features and nobody got in anyone else's way.
+\item The architecture diagram, ERD and class diagram are kept in the repository, which makes them easy to update.
+\end{itemize}
+
+\subsubsection*{What did not go well}
+\begin{itemize}
+\item We found the team-deletion bug late in the sprint.
+\item All the work went into one large pull request, which made review slow and hard.
+\item The report and the code did not always match. For example, the ERD section did not reflect the new clubs table.
+\end{itemize}
+
+\subsubsection*{What we could improve as a team}
+\begin{itemize}
+\item Open smaller pull requests, one per feature.
+\item Hold a short check-in in the middle of the sprint so problems surface earlier.
+\item Check the report against the code before every submission.
+\end{itemize}
+
+\subsubsection*{Agreed actions for the next sprint}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{X l}
+\toprule
+\textbf{Action} & \textbf{Responsible} \\
+\midrule
+One pull request per feature, with review & Omar \\
+Organize the mid-sprint check-in & Habiba \\
+Final check that the report matches the code & Sara \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \clearpage
 \subsection{Updates to the Earlier Chapters}
