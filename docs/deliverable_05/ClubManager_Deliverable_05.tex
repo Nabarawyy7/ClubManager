@@ -3,8 +3,6 @@
 % ClubManager_Deliverables_1_2_3_combined.pdf and ClubManager_Deliverable_04.pdf.
 %
 % TEST RESULTS (Section 01, Chapter 7): \actual{} says what happened, \status{} is Pass or Fail.
-% Still open: TC-60 (Edge and Firefox) and TC-63 (backup and restore on Windows). After running them,
-% update their \actual{} and \status{}, the list of test cases and the table under "Test Results".
 
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -203,7 +201,7 @@ Testing has two parts. \textbf{System tests} check each use case through the web
 \chsec{Test Environment and Data}
 
 \begin{itemize}
-\item \textbf{Test run.} The recorded results are from 22 December 2026. The steps were carried out on the running website in Chrome 158 (Chromium), controlled by a browser automation script, on Ubuntu 24.04 with PHP 8.3 and a MariaDB 10.11 database. Five library packages were replaced by versions that support PHP 8.3; the application code was the same. MariaDB 10.11 is also the MySQL-compatible server used with XAMPP on our Windows computer.
+\item \textbf{Test run.} The recorded results are from 22 December 2026. The steps were carried out on the running website in Chrome 158 (Chromium), controlled by a browser automation script, on Ubuntu 24.04 with PHP 8.3 and a MariaDB 10.11 database. Five library packages were replaced by versions that support PHP 8.3; the application code was the same. The Edge part of TC-60 and all of TC-63 were run on Windows 11 with the MariaDB 10.11 server of XAMPP.
 \item \textbf{Test data.} The demo data was reset before TC-01. The demo dates are counted from the day of the reset, called the \emph{reset day} below.
 \item \textbf{Order.} The tests were run in order, because some use the result of an earlier one.
 \item \textbf{Repeating the tests on Windows.} Start the system with \code{scripts\textbackslash windows\textbackslash start.bat} and reset the data with \code{reset-demo-data.bat} in the same folder, which deletes everything in the database. Finish all tests on that day and before 1 January 2027: a season is a calendar year, so the demo totals would otherwise be split over two seasons.
@@ -307,10 +305,10 @@ Testing has two parts. \textbf{System tests} check each use case through the web
 \hyperref[TC-57]{TC-57} & Use the system on a small screen & NFR-08 & Success & Pass \\
 \hyperref[TC-58]{TC-58} & Check accessibility & NFR-09 & Success & Pass \\
 \hyperref[TC-59]{TC-59} & Measure page load time & NFR-01 & Success & Pass \\
-\hyperref[TC-60]{TC-60} & Use different browsers & NFR-24 & Success & Not completed \\
+\hyperref[TC-60]{TC-60} & Use different browsers & NFR-24 & Success & Pass \\
 \hyperref[TC-61]{TC-61} & Handle a server error & NFR-14 & Exception & Pass \\
 \hyperref[TC-62]{TC-62} & End an inactive session & NFR-18 & Success & Pass \\
-\hyperref[TC-63]{TC-63} & Back up and restore the database & NFR-11, NFR-12 & Success & Not completed \\
+\hyperref[TC-63]{TC-63} & Back up and restore the database & NFR-11, NFR-12 & Success & Pass \\
 \end{longtable}
 \normalsize
 
@@ -940,8 +938,8 @@ These tests check the system as a whole, not one use case.
 \data{Current versions of Chrome, Edge and Firefox (and Safari if available)}
 \steps{\item In each browser: sign in, record attendance and generate a report.}
 \expected{All three tasks work and look the same in each browser.}
-\actual{All three tasks worked in Chrome 158. Edge and Firefox have not been tested yet.}
-\status{Not completed}
+\actual{All three tasks worked in Chrome 158, Edge 159 (on Windows) and Firefox 162, and the pages looked the same. Safari was not available.}
+\status{Pass}
 \post{No data is changed.}
 \end{testcase}
 
@@ -970,8 +968,8 @@ These tests check the system as a whole, not one use case.
 \data{\code{backup-database.bat} and \code{restore-database.bat} in \code{scripts/windows}}
 \steps{\item Run the backup script. \item Add a sport in the system. \item Run the restore script with the new backup file and confirm. \item Reload the Sports page.}
 \expected{A dated file appears in \code{backups}. After the restore, the sport added after the backup is gone and everything else is there.}
-\actual{Not run yet. The scripts work only on Windows.}
-\status{Not completed}
+\actual{The backup script created \code{clubmanager\_2026-12-22\_2054.sql}. A sport was added, and the restore script then finished without errors. The added sport was gone, and the 4 sports, 4 teams, 18 players, 11 matches, 5 staff records and 16 indicators were all there.}
+\status{Pass}
 \post{The database matches the backup.}
 \end{testcase}
 
@@ -1032,9 +1030,8 @@ NFR-27 & A code coverage report; the tests exist, but the percentage was not mea
 \begin{tabular}{|>{\columncolor{euisoft}\bfseries}p{4.5cm}|p{9cm}|}
 \hline
 System test cases & 63 \\ \hline
-Passed & 61, one of them after a fix (TC-58) \\ \hline
+Passed & 63, one of them after a fix (TC-58) \\ \hline
 Failed & 0 \\ \hline
-Not completed & 2: TC-60 (Edge and Firefox) and TC-63 (backup and restore) \\ \hline
 \end{tabular}
 \end{center}
 
